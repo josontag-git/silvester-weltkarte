@@ -194,7 +194,11 @@ function draw(){
   const c=linie.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,linie.width,linie.height);c.save();c.setTransform(D*k,0,0,D*k,D*view.x,D*view.y);
   c.beginPath();c.rect(0,0,1000,WH);c.clip();c.lineJoin='round';c.strokeStyle='#ffe066';c.lineWidth=6/k;
   zonen.forEach((z,i)=>{if(jetzt.includes(zoff[i]))c.stroke(z.p)});
-  c.globalCompositeOperation='destination-out';for(const z of neu)c.fill(z.p,'evenodd');c.restore();
+  c.globalCompositeOperation='destination-out';for(const z of neu)c.fill(z.p,'evenodd');
+  // Reine Insel- und Landzonen haben keinen Meeresstreifen: dort läuft die Linie senkrecht durch den Ort, an dem es zuletzt 0 Uhr war
+  if(!jetzt.some(o=>o%60==0&&Math.abs(o)<=720)){const o=Math.min(...jetzt.filter(o=>ORTE[o]));
+   if(ORTE[o]){const x=px(ORTE[o][1]);c.globalCompositeOperation='source-over';c.lineWidth=3/k;c.beginPath();c.moveTo(x,0);c.lineTo(x,WH);c.stroke()}}
+  c.restore();
   g.setTransform(1,0,0,1,0,0);g.drawImage(linie,0,0)}
  // Beschriftung
  g.setTransform(1,0,0,1,0,0);
