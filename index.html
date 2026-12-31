@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
 <title>Sontag-Silvester Countdown</title>
-<meta name="claude:search" content="Interaktive Silvester-Weltkarte mit Live-Countdown. Ein großer Timer steht auf Hamburg und lässt sich per Stadtsuche versetzen, Raketen fliegen dort, wo gerade Mitternacht war. Bunte Länder mit allen Grenzen und den größten Städten zeigen, wo das neue Jahr schon begonnen hat. Im Meer tauchen Wellen, Fische und Wale auf. Man kann zoomen, Städte suchen, Orte antippen, einen Vollbildmodus in 16:9 starten und die mitlaufende Zeitleiste ziehen. New Year's Eve countdown world map, time zone map.">
+<meta name="claude:search" content="Interaktive Silvester-Weltkarte mit Live-Countdown. Ein großer Timer steht auf Hamburg und lässt sich per Stadtsuche versetzen, Raketen fliegen dort, wo gerade Mitternacht war. Bunte Länder mit allen Grenzen und den größten Städten zeigen, wo das neue Jahr schon begonnen hat. Fische, Wale, Schiffe und Flugzeuge beleben die Karte. Man kann zoomen, Städte suchen, Orte antippen, einen Vollbildmodus in 16:9 starten und die mitlaufende Zeitleiste ziehen. New Year's Eve countdown world map, time zone map.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;900&display=swap">
 <style>
@@ -163,7 +163,7 @@ function draw(){
  const box=[],free=(x,y,w,h)=>{for(const b of box)if(x<b[0]+b[2]&&x+w>b[0]&&y<b[1]+b[3]&&y+h>b[1])return false;box.push([x,y,w,h]);return true};
  const hx=view.applyX(ziel.x),hy=view.applyY(ziel.y),card=$('card'),cr=card.firstElementChild,cw=cr.offsetWidth,ch=cr.offsetHeight,unten=hy<ch+24,half=cw/2-34;
  const dx=Math.max(-half,Math.min(half,Math.max(cw/2+8-hx,Math.min(0,W-cw/2-8-hx))));
- card.classList.toggle('unten',unten);card.style.setProperty('--dx',dx+'px');box.push([hx+dx-cw/2-4,unten?hy-8:hy-ch-24,cw+8,ch+32]);
+ card.classList.toggle('unten',unten);card.style.setProperty('--dx',dx+'px');if(!card.hidden)box.push([hx+dx-cw/2-4,unten?hy-8:hy-ch-24,cw+8,ch+32]);
  // Hochformat: über und unter der Welt ruhige Fläche
  const oben=Math.max(0,view.y),un=Math.min(HT,view.y+WH*k);g.fillStyle='#06262f';if(oben>0)g.fillRect(0,0,W,oben);if(un<HT)g.fillRect(0,un,W,HT-un);
  // Mitternachtslinie
@@ -176,9 +176,9 @@ function draw(){
   const s=`Prosit Neujahr, ${ORTE[o][0]}!`;g.font='900 15px Rubik,sans-serif';const w=g.measureText(s).width+20,cl=v=>Math.max(6,Math.min(W-w-6,v)),L=[[cl(x-w/2),y-46],[cl(x-w/2),y+18],[cl(x+18),y-14],[cl(x-w-18),y-14]].find(a=>free(a[0],a[1],w,28));if(!L)continue;
   g.fillStyle='#d11a5b';g.beginPath();g.roundRect(L[0],L[1],w,28,10);g.fill();g.lineWidth=2;g.strokeStyle='#fffdf6';g.stroke();g.fillStyle='#fff';g.fillText(s,L[0]+10,L[1]+15)}
  const z=k/kmin,min=Math.min(45e5,42e5/Math.pow(z,1.7));shown=[];g.lineJoin='round';
- for(const c of cities){if(c.pop<min&&!(c.cap&&z>5))continue;const x=view.applyX(c.x),y=view.applyY(c.y);if(x<-20||y<-20||x>W+20||y>HT+20)continue;
+ for(const c of $('card').hidden?[ziel,...cities]:cities){if(c.pop<min&&c!==ziel&&!(c.cap&&z>5))continue;const x=view.applyX(c.x),y=view.applyY(c.y);if(x<-20||y<-20||x>W+20||y>HT+20)continue;
   const big=c.pop>8e6,fs=big?14:13;g.font=`${big?700:500} ${fs}px Rubik,sans-serif`;const w=g.measureText(c.n).width;
-  if(c===ziel)continue;
+  if(c===ziel&&!$('card').hidden)continue;
   if(!free(x-4,y-4,8,8))continue;shown.push({c,x,y});
   const L=[[x+7,y-8],[x-w-7,y-8],[x-w/2,y+6],[x-w/2,y-22]].find(a=>free(a[0]-1,a[1],w+2,16));
   const r=big?4.5:3.2;g.beginPath();g.arc(x,y,r,0,7);g.fillStyle=t>=ny(zoff[c.z])?'#ffe066':'#fff';g.fill();g.lineWidth=1.8;g.strokeStyle='#0b2730';g.stroke();
@@ -209,22 +209,40 @@ function wal(x,y,e,d,s,ts){
  if(e>.2&&e<.72){const p=((e-.2)/.52*3)%1,u=Math.sin(p*Math.PI)*22;q.strokeStyle='#e6fbff';q.lineWidth=2.4;q.lineCap='round';q.globalAlpha=.95;q.beginPath();q.moveTo(8,-27);q.lineTo(8,-27-u);
   for(const m of[-1,1]){q.moveTo(8,-27-u);q.quadraticCurveTo(8+m*9,-35-u,8+m*14,-24-u*.75)}q.stroke();q.globalAlpha=1}
  q.strokeStyle='#d7f3f7';q.lineWidth=2;q.globalAlpha=h;q.beginPath();for(let i=-44;i<44;i+=11){q.moveTo(i,1);q.quadraticCurveTo(i+5.5,-4,i+11,1)}q.stroke();q.restore()}
+let schiffe=[],flieger=[],nSchiff=800,nFlug=1500;
+function schiff(x,y,d,s,f,segel){q.save();q.translate(x,y);q.scale(d*s,s);q.strokeStyle='#0b2730';q.lineWidth=.9;q.lineJoin='round';
+ if(segel){q.fillStyle='#fffdf6';q.beginPath();q.moveTo(1,-15);q.lineTo(1,-3);q.lineTo(9,-3);q.closePath();q.fill();q.stroke();q.fillStyle=f;q.beginPath();q.moveTo(-1,-13);q.lineTo(-1,-3);q.lineTo(-7,-3);q.closePath();q.fill();q.stroke();q.fillStyle='#8a5a2b';q.beginPath();q.moveTo(-8,-2);q.lineTo(10,-2);q.lineTo(6,2);q.lineTo(-6,2);q.closePath();q.fill();q.stroke()}
+ else{['#ffe066',f,'#45bdec'].forEach((c,i)=>{q.fillStyle=c;q.fillRect(-4+i*4.4,-6,4,4)});q.fillStyle='#fffdf6';q.beginPath();q.rect(-10,-9,5,7);q.fill();q.stroke();q.fillStyle='#d11a5b';q.beginPath();q.moveTo(-13,-2);q.lineTo(14,-2);q.lineTo(10,3);q.lineTo(-11,3);q.closePath();q.fill();q.stroke()}
+ q.restore()}
+function flugzeug(x,y,a,s){q.save();q.translate(x,y);q.rotate(a);q.scale(s,s);q.fillStyle='#fffdf6';q.strokeStyle='#0b2730';q.lineWidth=.9;q.lineJoin='round';q.beginPath();
+ [[9,0],[7,-1.4],[2.5,-1.5],[-2.5,-8],[-4.5,-8],[-2,-1.5],[-6,-1.2],[-8,-3.6],[-9.4,-3.6],[-8.4,0],[-9.4,3.6],[-8,3.6],[-6,1.2],[-2,1.5],[-4.5,8],[-2.5,8],[2.5,1.5],[7,1.4]].forEach((p,i)=>q[i?'lineTo':'moveTo'](...p));q.closePath();q.fill();q.stroke();q.restore()}
+function verkehr(ts){
+ const gr=W<=760?.6:.8,rand=e=>Math.min(1,e*8,(1-e)*8);
+ if(ts>nSchiff){nSchiff=ts+900;if(schiffe.length<(W<=760?2:4)){const p=meer(16,14,true),len=(70+Math.random()*110)/view.k,d=Math.random()<.5?-1:1;let ok=!!p;
+   for(let i=1;ok&&i<=12;i++)ok=!landmaske(p.x+d*(len*i/12+14/view.k),p.y);
+   if(ok){schiffe.push({...p,d,len,t:ts,l:len*view.k/7*1000,s:gr*(.85+Math.random()*.3),f:FARBEN[Math.random()*7|0],segel:Math.random()<.35});nSchiff=ts+3500+Math.random()*5000}}}
+ schiffe=schiffe.filter(a=>{const e=(ts-a.t)/a.l;if(e>1)return false;const x=view.applyX(a.x+a.d*a.len*e),y=view.applyY(a.y)+Math.sin(ts/700+a.x)*.7;q.globalAlpha=rand(e)*.45;q.strokeStyle='#d7f3f7';q.lineWidth=1;q.beginPath();q.moveTo(x-a.d*12*a.s,y+3*a.s);q.lineTo(x-a.d*28*a.s,y+3*a.s);q.stroke();q.globalAlpha=rand(e);schiff(x,y,a.d,a.s,a.f,a.segel);return true});
+ if(ts>nFlug){nFlug=ts+1000;if(flieger.length<(W<=760?2:4)&&shown.length>1){const a=shown[Math.random()*shown.length|0].c,b=shown[Math.random()*shown.length|0].c,l=Math.hypot(a.x-b.x,a.y-b.y);
+   if(l*view.k>130){flieger.push({a,b,cx:(a.x+b.x)/2,cy:(a.y+b.y)/2-l*.18,t:ts,l:l*view.k/32*1000,s:gr});nFlug=ts+3000+Math.random()*5000}}}
+ flieger=flieger.filter(f=>{const e=(ts-f.t)/f.l;if(e>1)return false;const P=e=>{const i=1-e;return[view.applyX(i*i*f.a.x+2*i*e*f.cx+e*e*f.b.x),view.applyY(i*i*f.a.y+2*i*e*f.cy+e*e*f.b.y)]},[x,y]=P(e),[u,v]=P(Math.min(1,e+.004)),[m,n]=P(Math.max(0,e-.004));
+  const z=Math.max(0,e-45000/f.l/32),al=rand(e);q.strokeStyle='#fffdf6';q.lineWidth=1.2;for(let i=0;i<5;i++){const A=P(z+(e-z)*i/5),B=P(z+(e-z)*(i+1)/5);q.globalAlpha=al*.12*(i+1);q.beginPath();q.moveTo(...A);q.lineTo(...B);q.stroke()}
+  q.globalAlpha=al;flugzeug(x,y,Math.atan2(v-n,u-m),f.s);return true});q.globalAlpha=1}
 function ozean(ts){
- const soll=Math.min(110,W*HT/7500|0);
- if(wellen.length<soll&&Math.random()<.5){const p=meer(9,6);if(p)wellen.push({...p,t:ts,d:2600+Math.random()*2600,s:4+Math.random()*3})}
- q.strokeStyle='#a9e3ec';q.lineWidth=1.5;q.lineCap='round';
- wellen=wellen.filter(w=>{const e=(ts-w.t)/w.d,x=view.applyX(w.x)+e*10,y=view.applyY(w.y);if(e>1||x<-20||y<-20||x>W+20||y>HT+20)return false;
-  q.globalAlpha=Math.sin(e*Math.PI)*.6;const s=w.s,h=s*.75*(1+.3*Math.sin(ts/260+w.x));q.beginPath();q.moveTo(x-2*s,y);q.quadraticCurveTo(x-s,y-h,x,y);q.quadraticCurveTo(x+s,y-h,x+2*s,y);q.stroke();return true});q.globalAlpha=1;
- const gr=W<=760?.8:1.2;
+ const soll=Math.min(60,W*HT/12000|0);
+ if(wellen.length<soll&&Math.random()<.3){const p=meer(12,6);if(p)wellen.push({...p,t:ts,d:4000+Math.random()*4000,s:3+Math.random()*4})}
+ q.strokeStyle='#bfe6ec';q.lineWidth=1;q.lineCap='round'; // feine Lichtreflexe statt gezeichneter Wellen
+ wellen=wellen.filter(w=>{const e=(ts-w.t)/w.d,x=view.applyX(w.x)+e*5,y=view.applyY(w.y);if(e>1||x<-20||y<-20||x>W+20||y>HT+20)return false;
+  const f=Math.sin(e*Math.PI),s=w.s*(.5+.5*f);q.globalAlpha=f*.3;q.beginPath();q.moveTo(x-s,y);q.lineTo(x+s,y);q.moveTo(x+s*.2,y+3);q.lineTo(x+s*1.5,y+3);q.stroke();return true});q.globalAlpha=1;
+ const gr=W<=760?.42:.55;
  if(ts>nFisch){nFisch=ts+1600+Math.random()*2600;const p=meer(34*gr,22*gr,true);if(p){const d=Math.random()<.5?-1:1,f=FARBEN[[0,1,2,6][Math.random()*4|0]],n=1+(Math.random()*3|0);for(let i=0;i<n;i++)tiere.push({...p,fi:1,t:ts+i*210,d,f,dy:i*6-6,s:(.85+Math.random()*.35)*gr,l:1900})}}
- if(ts>nWal){const p=meer(56*gr,46*gr,true);nWal=ts+(p?7000+Math.random()*7000:900);if(p)tiere.push({...p,t:ts,d:Math.random()<.5?-1:1,s:(.85+Math.random()*.3)*gr,l:7500})}
+ if(ts>nWal){const p=meer(56*gr,46*gr,true);nWal=ts+(p?7000+Math.random()*7000:900);if(p)tiere.push({...p,t:ts,d:Math.random()<.5?-1:1,s:(.55+Math.random()*.2)*gr,l:7500})}
  tiere=tiere.filter(a=>{const e=(ts-a.t)/a.l,x=view.applyX(a.x),y=view.applyY(a.y)+(a.dy||0);if(e>1)return false;if(e<0)return true;
   if(!a.fi){wal(x+(e-.5)*26*a.d,y+14*a.s,e,a.d,a.s,ts);return true}
   const j=e/.62,x0=x-24*a.d*gr,x1=x+24*a.d*gr;ringe(x0,y,e/.4,15*gr);if(j<1)fisch(x0+(x1-x0)*j,y-4*28*gr*j*(1-j),Math.atan2(-(1-2*j)*112,48),a.d,a.s,a.f);ringe(x1,y,(e-.58)/.42,17*gr);return true})}
 /* ---- Feuerwerk ---- */
 let boom=[],nextBoom=0;
 function funken(ts){
- q.setTransform(D,0,0,D,0,0);q.clearRect(0,0,W,HT);if(!calm)ozean(ts);
+ q.setTransform(D,0,0,D,0,0);q.clearRect(0,0,W,HT);if(!calm){ozean(ts);verkehr(ts)}
  const hx=view.applyX(ziel.x),hy=view.applyY(ziel.y),pu=calm?.4:(ts/1600)%1;
  q.lineWidth=3;q.strokeStyle=`rgba(255,253,246,${1-pu})`;q.beginPath();q.arc(hx,hy,6+22*pu,0,7);q.stroke();
  q.fillStyle='#d11a5b';q.strokeStyle='#fff';q.beginPath();q.arc(hx,hy,6,0,7);q.fill();q.stroke();
@@ -263,7 +281,7 @@ function schau(ts){
  raketen=raketen.filter(p=>{p.e+=dt/p.d;if(p.e>=1){knall(p.tx,p.ty,p.n,p.f);return false}
   const e=p.e*(2-p.e),i=1-e,x=i*i*p.x+2*i*e*p.cx+e*e*p.tx,y=i*i*p.y+2*i*e*p.cy+e*e*p.ty,a=Math.atan2(i*(p.cy-p.y)+e*(p.ty-p.cy),i*(p.cx-p.x)+e*(p.tx-p.cx));
   spark(x-Math.cos(a)*10,y-Math.sin(a)*10,-Math.cos(a)*50+zuf(-22,22),-Math.sin(a)*50+zuf(-22,22),zuf(.25,.6),Math.random()<.5?'#ffe066':'#ffb03b');
-  w2.save();w2.translate(x,y);w2.rotate(a);w2.scale(1.4,1.4);w2.globalAlpha=1;
+  w2.save();w2.translate(x,y);w2.rotate(a);w2.scale(W<=760?.8:1.4,W<=760?.8:1.4);w2.globalAlpha=1;
   w2.strokeStyle='#8a5a2b';w2.lineWidth=1.5;w2.beginPath();w2.moveTo(-15,3.4);w2.lineTo(2,3.4);w2.stroke();
   w2.fillStyle='#ffe066';w2.beginPath();w2.moveTo(-7,-2.5);w2.lineTo(-7-zuf(6,12),0);w2.lineTo(-7,2.5);w2.fill();
   w2.fillStyle=p.f;w2.strokeStyle='#0b2730';w2.lineWidth=1;w2.beginPath();w2.rect(-7,-3.2,12,6.4);w2.fill();w2.stroke();
@@ -287,6 +305,7 @@ function neuesJahr(){
 let sek='',lastDraw=0;
 function texte(t){
  const hr=ny(zoff[ziel.z])-t,ja=hr<=0,vor=shift!==0;
+ const weg=hr<=-H;if($('card').hidden!==weg){$('card').hidden=weg;dirty=true} // Gruß nur in der ersten Stunde
  $('card').classList.toggle('ja',ja);$('cap').textContent=ja?`${ziel.n} feiert`:`${ziel.n}: noch bis ${Y}`+(vor?' (Vorschau)':'');
  if(ja)$('digits').textContent=`Frohes neues Jahr ${Y}!`;
  else{const v=teile(hr),n=['Tage','Stunden','Minuten','Sekunden'];$('digits').innerHTML=v.map((x,i)=>i||x?`<span>${i?p2(x):x}<i>${n[i]}</i></span>`:'').join('')}
@@ -297,7 +316,7 @@ function texte(t){
  $('mode').textContent=vor?'Vorschau, nicht die echte Uhrzeit':'Live, Hamburger Zeit';$('live').hidden=!vor;
  for(const b of rail.querySelectorAll('button'))b.classList.toggle('ja',ny(+b.dataset.o)<=t);
  strip.setAttribute('aria-valuenow',Math.round(Math.max(0,Math.min(100,(t-t0)/(26*H)*100))));strip.setAttribute('aria-valuetext',$('now').textContent);
- if(sel){const o=zoff[sel.z],r=ny(o)-t;$('irest').textContent=r>0?rest(r):`Frohes neues Jahr!`;
+ if(sel){const o=zoff[sel.z],r=ny(o)-t;$('irest').textContent=r>0?rest(r):r>-H?'Frohes neues Jahr!':`Schon ${Y}`;
   $('ilocal').textContent=`Ortszeit: ${fmt(t,zonen[sel.z].tz,{weekday:'short',hour:'2-digit',minute:'2-digit',second:'2-digit'})} Uhr`;
   $('iwann').textContent=`${r>0?'Mitternacht dort':'Neujahr begann'} um ${uhr(ny(o),HHTZ)} Uhr Hamburger Zeit`}
 }
@@ -316,7 +335,9 @@ function tick(ts){
 let ort='welt'; // Standardansicht, die beim Ändern der Fenstergröße erhalten bleibt
 const zoom=d3.zoom().on('zoom',e=>{if(e.sourceEvent)ort='';view=e.transform;dirty=true;$('tip').hidden=true}), S=d3.select(base);
 const ani=()=>S.transition().duration(calm?0:900);
-const alles=()=>d3.zoomIdentity.translate((W-1000*kall)/2,(HT-WH*kall)*(W<=760?.3:.5)).scale(kall);
+// Standardansicht: Welt fast bildschirmbreit, oben und unten leicht beschnitten, Platz für den Timer bleibt
+const alles=()=>{const k=Math.max(kall,W/1000*.9),h=HT-WH*k,cardH=Math.max(140,$('card').firstElementChild.offsetHeight);
+ return d3.zoomIdentity.translate((W-1000*k)/2,h>=0?h*(W<=760?.3:.5):Math.max(h,Math.min(0,Math.max(h*.65,cardH+34-hamburg.y*k)))).scale(k)};
 const flug=(x,y,z)=>(ort='',ani()).call(zoom.transform,d3.zoomIdentity.translate(W/2-x*kmin*z,HT*.58-y*kmin*z).scale(kmin*z));
 function groesse(){const alt=view.k/kmin,cx=(W/2-view.x)/view.k,cy=(HT/2-view.y)/view.k;W=$('map').clientWidth;HT=$('map').clientHeight;D=Math.min(2,devicePixelRatio||1);for(const c of[base,fx]){c.width=W*D;c.height=HT*D}
  SW=document.body.clientWidth;SH=document.body.clientHeight;const sd=Math.min(1.5,D);show.width=SW*sd;show.height=SH*sd;leer=false;
@@ -335,7 +356,7 @@ base.addEventListener('pointerleave',()=>$('tip').hidden=true);
 $('zu').onclick=()=>zeig(null);
 $('plus').onclick=()=>(ort='',S).transition().duration(250).call(zoom.scaleBy,1.7);$('minus').onclick=()=>(ort='',S).transition().duration(250).call(zoom.scaleBy,1/1.7);
 $('welt').onclick=()=>{ani().call(zoom.transform,alles());ort='welt'};$('nah').onclick=()=>{flug(ziel.x,ziel.y,9)};$('hh').onclick=()=>stadt(hamburg);
-const stadt=c=>{ziel=c;$('hh').hidden=c===hamburg;$('suche').value='';suchen();zeig(null);$('suche').blur();texte(T());dirty=true};
+const stadt=c=>{ziel=c;$('hh').hidden=c===hamburg;$('suche').value='';suchen();zeig(null);$('suche').blur();if(T()>=ny(zoff[c.z])+H)zeig({n:c.n,sub:landName(c.cc),x:c.x,y:c.y,z:c.z});texte(T());dirty=true};
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 let liste=[];
 function suchen(){const v=norm($('suche').value.trim()),box=$('treffer');box.textContent='';if(!v){liste=[];return}
