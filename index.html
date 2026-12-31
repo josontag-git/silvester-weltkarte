@@ -8,7 +8,7 @@
 :root{color-scheme:dark;--sea:#0c4152;--deep:#06262f;--neu:#d11a5b;--ink:#0b2730;--paper:#fffdf6;--lemon:#ffe066}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;position:relative;background:var(--deep);color:var(--paper);font:16px/1.4 Rubik,system-ui,sans-serif;overflow:hidden;font-variant-numeric:tabular-nums}
+body{margin:0;display:grid;grid-template-rows:minmax(0,1fr) auto;position:relative;background:var(--deep);color:var(--paper);font:16px/1.4 Rubik,system-ui,sans-serif;overflow:hidden;font-variant-numeric:tabular-nums}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer;border:0}
 :focus-visible{outline:3px solid var(--lemon);outline-offset:2px}
@@ -16,9 +16,8 @@ button{cursor:pointer;border:0}
 #map canvas{position:absolute;inset:0;width:100%;height:100%}
 #base{cursor:grab;touch-action:none}#base:active{cursor:grabbing}
 #fx,#card,#tip{pointer-events:none}
-header{display:flex;align-items:center;gap:4px 20px;padding:10px 16px;background:var(--deep)}
-h1{margin:0 auto 0 0;font-size:clamp(21px,2.7vw,36px);line-height:1.08;font-weight:900}
-#status{text-align:right}
+header{position:absolute;left:0;top:0;z-index:2;max-width:calc(100% - 232px);padding:12px 16px;pointer-events:none;text-shadow:0 2px 10px #06262f,0 0 3px #06262f}
+h1{margin:0 0 4px;font-size:clamp(21px,2.7vw,36px);line-height:1.08;font-weight:900}
 header p{margin:0;font-size:15px}
 #next{font-weight:700}
 #menu{position:absolute;right:16px;top:14px;z-index:2;width:200px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
@@ -63,7 +62,7 @@ header p{margin:0;font-size:15px}
 #needle{position:absolute;top:0;bottom:0;width:3px;margin-left:-1px;background:var(--lemon);pointer-events:none}
 #needle::before{content:"";position:absolute;left:-6px;top:0;border:7.5px solid transparent;border-top:10px solid var(--lemon);border-bottom:0}
 footer{font-size:13px;color:#a9c8cf;text-align:right}
-@media(max-width:760px){header{flex-wrap:wrap}h1{flex:1}#status{order:3;width:100%;text-align:left}header p{font-size:14px}
+@media(max-width:760px){header{max-width:100%}header p{font-size:14px}
 #card>div{padding:8px 14px 10px}#clock{width:100%}footer{text-align:left;width:100%}#bar button.b{padding:0 10px;font-size:15px}
 #menu{top:auto;bottom:10px;left:12px;right:12px;width:auto;justify-content:flex-start;gap:6px}#menu input{order:-1}#treffer{order:-2}#menu #hh,#menu #nah,#menu #welt{width:auto;padding:0 6px;font-size:14px;flex:1 0 auto}#menu #plus,#menu #minus{display:none}#info{bottom:112px}#info{padding:10px 16px 12px}}
 /* Vollbild: Bühne immer im Format 16:9 */
@@ -74,9 +73,13 @@ footer{font-size:13px;color:#a9c8cf;text-align:right}
 .voll h1{font-size:max(18px,calc(2.8*var(--u)))}.voll header p{font-size:max(13px,calc(1.2*var(--u)))}
 .voll #digits{font-size:calc(6.6*var(--u))}.voll #card.ja #digits{font-size:calc(4.6*var(--u))}
 .voll #card b{font-size:max(13px,calc(1.35*var(--u)))}.voll #digits i{font-size:max(13px,calc(1*var(--u)))}
-.voll #menu,.voll #raus,.voll #top button{transition:opacity .4s}
-.voll.still #menu,.voll.still #raus,.voll.still #top button{opacity:0;pointer-events:none}.voll.still *{cursor:none!important}
-@media(max-width:900px),(max-height:500px){.voll #top,.voll #count,.voll #menu{display:none}.voll #bar{padding:0}.voll #strip{height:54px}.voll header{flex-wrap:nowrap;padding:4px 10px}.voll #status{order:0;width:auto;text-align:right}.voll #raus{right:8px;bottom:8px}}
+.voll body{grid-template-rows:minmax(0,1fr)}
+.voll #bar{position:absolute;left:0;right:0;bottom:0;z-index:3;background:#06262fd9;transition:transform .5s,opacity .5s}
+.voll #strip{background:#0a3340b3}.voll.still #bar{transform:translateY(100%);opacity:0;pointer-events:none}
+.voll #raus,.voll #info{bottom:190px}
+.voll #menu,.voll #raus{transition:opacity .4s}
+.voll.still #menu,.voll.still #raus{opacity:0;pointer-events:none}.voll.still *{cursor:none!important}
+@media(max-width:900px),(max-height:500px){.voll #top,.voll #count,.voll #menu{display:none}.voll #bar{padding:0}.voll #strip{height:54px}.voll header{padding:6px 10px;max-width:100%}.voll #raus{right:8px;bottom:62px}}
 </style></head><body>
 <header><h1 id="title">Der Sontag-Silvester Countdown</h1><div id="status"><p id="next">Karte wird geladen …</p><p id="count"></p></div></header>
 <main id="map">
@@ -337,7 +340,8 @@ const zoom=d3.zoom().on('zoom',e=>{if(e.sourceEvent)ort='';view=e.transform;dirt
 const ani=()=>S.transition().duration(calm?0:900);
 // Standardansicht: Welt fast bildschirmbreit, oben und unten leicht beschnitten, Platz für den Timer bleibt
 const alles=()=>{const k=Math.max(kall,W/1000*.9),h=HT-WH*k,cardH=Math.max(140,$('card').firstElementChild.offsetHeight);
- return d3.zoomIdentity.translate((W-1000*k)/2,h>=0?h*(W<=760?.3:.5):Math.max(h,Math.min(0,Math.max(h*.65,cardH+34-hamburg.y*k)))).scale(k)};
+ const titel=$('title').offsetHeight+22,kopf=document.querySelector('header').offsetHeight; // Timer bleibt unter der Headline
+ return d3.zoomIdentity.translate((W-1000*k)/2,h>=0?(W<=760?Math.min(h,Math.max(h*.3,kopf+Math.max(0,h-kopf-110)*.3)):h*.5):Math.max(h,Math.min(0,Math.max(h*.65,cardH+28+titel-hamburg.y*k)))).scale(k)};
 const flug=(x,y,z)=>(ort='',ani()).call(zoom.transform,d3.zoomIdentity.translate(W/2-x*kmin*z,HT*.58-y*kmin*z).scale(kmin*z));
 function groesse(){const alt=view.k/kmin,cx=(W/2-view.x)/view.k,cy=(HT/2-view.y)/view.k;W=$('map').clientWidth;HT=$('map').clientHeight;D=Math.min(2,devicePixelRatio||1);for(const c of[base,fx]){c.width=W*D;c.height=HT*D}
  SW=document.body.clientWidth;SH=document.body.clientHeight;const sd=Math.min(1.5,D);show.width=SW*sd;show.height=SH*sd;leer=false;
@@ -382,7 +386,7 @@ $('voll').onclick=async()=>{vollbild(true);$('voll').blur();try{await doc.reques
 $('raus').onclick=()=>{vollbild(false);if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})};
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)vollbild(false)});
 addEventListener('keydown',e=>{wach();if(e.key=='Escape'&&$('suche').value){$('suche').value='';suchen()}else if(e.key=='Escape'&&doc.classList.contains('voll'))$('raus').click();if(e.key=='f'&&!e.metaKey&&!e.ctrlKey&&e.target!==$('suche'))$(doc.classList.contains('voll')?'raus':'voll').click()});
-for(const n of['pointermove','pointerdown'])addEventListener(n,wach);
+let maus='';addEventListener('pointermove',e=>{const m=e.screenX+','+e.screenY;if(m!==maus){maus=m;wach()}});addEventListener('pointerdown',wach);
 Y=jahrVon(T());neuesJahr();texte(T());
 const ro=new ResizeObserver(groesse);ro.observe($('map'));groesse();
 document.fonts?.ready.then(()=>dirty=true);
