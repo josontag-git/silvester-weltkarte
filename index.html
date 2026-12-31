@@ -164,7 +164,7 @@ const obj=LAENDER.objects.countries;
 const lands=topojson.feature(LAENDER,obj).features.map(f=>{const b=geo.bounds(f);return{...f.properties,p:new Path2D(geo(f)||''),w:b[1][0]-b[0][0],a:geo.area(f)}});
 const grenzen=new Path2D(geo(topojson.mesh(LAENDER,obj,(a,b)=>a!==b))), kuesten=new Path2D(geo(topojson.mesh(LAENDER,obj,(a,b)=>a===b)));
 const zonen=ZONEN.map(([tz,rs])=>{const p=new Path2D();for(const r of rs){for(let i=0;i<r.length;i+=2)p[i?'lineTo':'moveTo'](px(r[i]/10),py(r[i+1]/10));p.closePath()}return{tz,p}});
-const WUNSCH=[["Bad Salzuflen",8.744,52.087,54000,5,"DE",0],["Zirndorf",10.954,49.443,26000,5,"DE",0]]; // eigene Orte: erscheinen beim Hineinzoomen so früh wie Hauptstädte
+const WUNSCH=[["Bad Salzuflen",8.744,52.087,54000,5,"DE",0],["Zirndorf",10.954,49.443,26000,5,"DE",0],["Rielasingen-Worblingen",8.839,47.731,12000,5,"DE",0]]; // eigene Orte: erscheinen beim Hineinzoomen so früh wie Hauptstädte
 const cities=[...STAEDTE,...WUNSCH].map((c,i)=>{const[n,lo,la,pop,z,cc,cap]=c;return{n,x:px(lo),y:py(la),pop,z,cc,cap,extra:i>=STAEDTE.length}});
 const hamburg=cities.find(c=>c.n=='Hamburg'&&c.cc=='DE'), hhz=hamburg.z;
 let ziel=hamburg; // Stadt, auf der der große Timer steht
