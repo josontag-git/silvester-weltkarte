@@ -1,14 +1,14 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
-<title>Silvester-Weltkarte</title>
-<meta name="claude:search" content="Interaktive Silvester-Weltkarte mit Live-Countdown. Ein großer Timer steht direkt auf Hamburg, bunte Länder mit allen Grenzen und den größten Städten zeigen, wo das neue Jahr schon begonnen hat. Man kann zoomen, Städte suchen, Orte antippen, einen Vollbildmodus in 16:9 starten und die mitlaufende Zeitleiste ziehen. New Year's Eve countdown world map, time zone map.">
+<title>Sontag-Silvester Countdown</title>
+<meta name="claude:search" content="Interaktive Silvester-Weltkarte mit Live-Countdown. Ein großer Timer steht auf Hamburg und lässt sich per Stadtsuche versetzen, Raketen fliegen dort, wo gerade Mitternacht war. Bunte Länder mit allen Grenzen und den größten Städten zeigen, wo das neue Jahr schon begonnen hat. Man kann zoomen, Städte suchen, Orte antippen, einen Vollbildmodus in 16:9 starten und die mitlaufende Zeitleiste ziehen. New Year's Eve countdown world map, time zone map.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;900&display=swap">
 <style>
 :root{color-scheme:dark;--sea:#0c4152;--deep:#06262f;--neu:#d11a5b;--ink:#0b2730;--paper:#fffdf6;--lemon:#ffe066}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;display:grid;grid-template-rows:minmax(0,1fr) auto;background:var(--deep);color:var(--paper);font:16px/1.4 Rubik,system-ui,sans-serif;overflow:hidden;font-variant-numeric:tabular-nums}
+body{margin:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;position:relative;background:var(--deep);color:var(--paper);font:16px/1.4 Rubik,system-ui,sans-serif;overflow:hidden;font-variant-numeric:tabular-nums}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer;border:0}
 :focus-visible{outline:3px solid var(--lemon);outline-offset:2px}
@@ -16,19 +16,27 @@ button{cursor:pointer;border:0}
 #map canvas{position:absolute;inset:0;width:100%;height:100%}
 #base{cursor:grab;touch-action:none}#base:active{cursor:grabbing}
 #fx,#card,#tip{pointer-events:none}
-header{position:absolute;left:16px;top:14px;max-width:min(330px,calc(100% - 90px));pointer-events:none;text-shadow:0 1px 8px var(--deep),0 0 2px var(--deep)}
-h1{margin:0 0 4px;font-size:clamp(24px,3vw,36px);line-height:1.05;font-weight:900}
+header{display:flex;align-items:center;gap:4px 20px;padding:10px 16px;background:var(--deep)}
+h1{margin:0 auto 0 0;font-size:clamp(21px,2.7vw,36px);line-height:1.08;font-weight:900}
+#status{text-align:right}
 header p{margin:0;font-size:15px}
 #next{font-weight:700}
-nav{position:absolute;right:16px;top:14px;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
-nav button,nav input,#bar button.b{min-height:44px;border-radius:12px;background:var(--paper);color:var(--ink);font-weight:700;padding:0 14px}
-nav input{width:190px;font-weight:500;border:0;font-size:16px}
-nav input::placeholder{color:#4c6670}
-nav button:hover,#bar button.b:hover{background:var(--lemon)}
-#zoom{display:flex;gap:8px}#zoom button{width:44px;padding:0;font-size:22px}
+#mehr{flex:none;width:48px;height:44px;border-radius:12px;background:var(--paper);color:var(--ink);font-size:26px;font-weight:900;line-height:1}
+#mehr:hover,#menu button:hover,#bar button.b:hover{background:var(--lemon)}
+#menu{position:absolute;right:16px;top:10px;z-index:6;width:min(300px,calc(100% - 32px));max-height:calc(100% - 20px);overflow:auto;padding:14px;border-radius:18px;background:var(--ink);box-shadow:0 14px 40px #000a;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#menu>*{grid-column:1/-1}
+#menu label{font-size:14px}
+#menu button,#menu input,#bar button.b{min-height:44px;border-radius:12px;background:var(--paper);color:var(--ink);font-weight:700;padding:0 14px}
+#menu input{width:100%;font-weight:500;border:0;font-size:16px}
+#menu input::placeholder{color:#4c6670}
+#menu #plus,#menu #minus{grid-column:auto;font-size:22px}
+#treffer{display:grid;gap:4px}#treffer:empty{display:none}
+#treffer button{text-align:left;font-weight:500;background:#d7eef2}#treffer p{margin:0;font-size:14px}
+#show{position:absolute;inset:0;width:100%;height:100%;z-index:5;pointer-events:none}
 #card{position:absolute;left:0;top:0;width:max-content;will-change:transform}
-#card>div{transform:translate(-50%,calc(-100% - 20px));background:var(--paper);color:var(--ink);border-radius:20px;padding:10px 20px 12px;text-align:center;box-shadow:0 10px 0 -2px #0b273055,0 14px 40px #0008}
-#card>div::after{content:"";position:absolute;left:50%;bottom:-17px;margin-left:-15px;border:15px solid transparent;border-bottom:0;border-top:18px solid var(--paper)}
+#card>div{position:relative;transform:translate(calc(-50% + var(--dx,0px)),calc(-100% - 20px));background:var(--paper);color:var(--ink);border-radius:20px;padding:10px 20px 12px;text-align:center;box-shadow:0 10px 0 -2px #0b273055,0 14px 40px #0008}
+#card>div::after{content:"";position:absolute;left:calc(50% - var(--dx,0px));bottom:-17px;margin-left:-15px;border:15px solid transparent;border-bottom:0;border-top:18px solid var(--paper)}
+#card.unten>div{transform:translate(calc(-50% + var(--dx,0px)),20px)}#card.unten>div::after{bottom:auto;top:-17px;transform:scaleY(-1)}
 #card b{display:block;font-size:17px;font-weight:700}
 #digits{display:flex;justify-content:center;gap:clamp(8px,1.4vw,18px);font-weight:900;font-size:clamp(40px,6.4vw,84px);line-height:1}
 #digits span{display:block}
@@ -42,11 +50,10 @@ nav button:hover,#bar button.b:hover{background:var(--lemon)}
 #info strong{display:block;font-size:34px;font-weight:900;line-height:1.2;color:var(--neu)}
 #info button{position:absolute;right:4px;top:4px;width:44px;height:44px;background:none;font-size:24px}
 [hidden]{display:none!important}
-#bar{background:var(--deep);padding:10px 0 8px}
+#bar{background:var(--deep);padding:8px 0 0}
 #top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:0 16px 8px}
 #clock{font-weight:700;margin-right:auto}
 #clock small{display:block;font-weight:400;font-size:14px}
-#bar button.b{min-height:44px}
 #live{background:var(--neu)!important;color:#fff!important}
 #strip{position:relative;height:112px;overflow:hidden;background:#0a3340;cursor:ew-resize;touch-action:none;user-select:none;-webkit-user-select:none}
 #past{position:absolute;inset:0 auto 0 0;background:#d11a5b59}
@@ -57,42 +64,44 @@ nav button:hover,#bar button.b:hover{background:var(--lemon)}
 #rail button.hh{background:var(--lemon);color:var(--ink);font-weight:900}
 #needle{position:absolute;top:0;bottom:0;width:3px;margin-left:-1px;background:var(--lemon);pointer-events:none}
 #needle::before{content:"";position:absolute;left:-6px;top:0;border:7.5px solid transparent;border-top:10px solid var(--lemon);border-bottom:0}
-footer{padding:6px 16px 0;font-size:13px;color:#a9c8cf}
-@media(max-width:640px){header{max-width:calc(100% - 32px)}header p{font-size:14px}
-nav{top:auto;bottom:12px;left:12px;right:12px;flex-direction:row}nav input{flex:1;width:0}nav button{flex:none}#zoom{display:none}
-#info{bottom:68px;padding:10px 16px 12px}#card>div{padding:8px 14px 10px}#raffer,#live{padding:0 10px;font-size:15px}#clock{width:100%}}
+footer{font-size:13px;color:#a9c8cf;text-align:right}
+@media(max-width:760px){header{flex-wrap:wrap}h1{flex:1}#status{order:3;width:100%;text-align:left}header p{font-size:14px}
+#card>div{padding:8px 14px 10px}#clock{width:100%}footer{text-align:left}#info{padding:10px 16px 12px}}
 /* Vollbild: Bühne immer im Format 16:9 */
 #raus{position:absolute;right:16px;bottom:16px;min-height:44px;padding:0 14px;border-radius:12px;background:var(--paper);color:var(--ink);font-weight:700;display:none}
 .voll{--u:min(1vw,1.77778vh);background:#000;display:grid;place-items:center}
 .voll body{width:calc(100*var(--u));height:calc(56.25*var(--u));overflow:hidden}
 .voll #raus{display:block}.voll #voll{display:none}
-.voll h1{font-size:max(18px,calc(2.8*var(--u)))}.voll header p{font-size:max(13px,calc(1.15*var(--u)))}
+.voll h1{font-size:max(18px,calc(2.8*var(--u)))}.voll header p{font-size:max(13px,calc(1.2*var(--u)))}
 .voll #digits{font-size:calc(6.6*var(--u))}.voll #card.ja #digits{font-size:calc(4.6*var(--u))}
 .voll #card b{font-size:max(13px,calc(1.35*var(--u)))}.voll #digits i{font-size:max(13px,calc(1*var(--u)))}
-.voll nav,.voll #raus,.voll #top button{transition:opacity .4s}
-.voll.still nav,.voll.still #raus,.voll.still #top button{opacity:0;pointer-events:none}.voll.still *{cursor:none!important}
-@media(max-width:900px),(max-height:500px){.voll nav,.voll #top,.voll footer,.voll #count{display:none}.voll #bar{padding:0}.voll header{max-width:calc(29*var(--u))}.voll #strip{height:54px}.voll #raus{right:8px;bottom:8px}}
+.voll #mehr,.voll #raus,.voll #top button{transition:opacity .4s}
+.voll.still #mehr,.voll.still #raus,.voll.still #top button{opacity:0;pointer-events:none}.voll.still *{cursor:none!important}
+@media(max-width:900px),(max-height:500px){.voll #top,.voll #count{display:none}.voll #bar{padding:0}.voll #strip{height:54px}.voll header{flex-wrap:nowrap;padding:4px 10px}.voll #status{order:0;width:auto;text-align:right}.voll #raus{right:8px;bottom:8px}}
 </style></head><body>
+<header><h1 id="title">Der Sontag-Silvester Countdown</h1><div id="status"><p id="next">Karte wird geladen …</p><p id="count"></p></div><button id="mehr" aria-label="Weitere Funktionen" aria-expanded="false" aria-controls="menu">⋯</button></header>
 <main id="map">
 <canvas id="base" role="img" aria-label="Weltkarte mit Ländergrenzen, Städten und Zeitzonen"></canvas><canvas id="fx"></canvas>
 <div id="card" role="timer"><div><b id="cap">Hamburg</b><div id="digits"></div></div></div>
-<header><h1 id="title">Silvester weltweit</h1><p id="next">Karte wird geladen …</p><p id="count"></p></header>
-<nav aria-label="Karte steuern"><input id="suche" list="orte" placeholder="Stadt suchen" aria-label="Stadt suchen" autocomplete="off"><datalist id="orte"></datalist>
-<button id="hh">Hamburg</button><button id="welt">Ganze Welt</button><div id="zoom"><button id="plus" aria-label="Vergrößern">+</button><button id="minus" aria-label="Verkleinern">−</button></div></nav>
+<div id="menu" hidden>
+<label for="suche">Timer auf eine andere Stadt setzen</label><input id="suche" placeholder="Stadt suchen" autocomplete="off"><div id="treffer"></div>
+<button id="hh" hidden>Timer zurück auf Hamburg</button><button id="nah">Zur Timer-Stadt zoomen</button><button id="welt">Ganze Welt zeigen</button>
+<button id="plus" aria-label="Vergrößern">+</button><button id="minus" aria-label="Verkleinern">−</button>
+<button id="voll">Vollbild 16:9</button><button id="raffer">Zeitraffer starten</button></div>
 <div id="info" hidden><button id="zu" aria-label="Schließen">×</button><h2 id="iname"></h2><p id="isub"></p><strong id="irest"></strong><p id="ilocal"></p><p id="iwann"></p></div>
 <button id="raus">Vollbild beenden</button><div id="tip" hidden></div>
 </main>
 <section id="bar" aria-label="Zeitleiste">
-<div id="top"><div id="clock"><span id="now"></span><small id="mode"></small></div><button class="b" id="live" hidden>Zurück zu jetzt</button><button class="b" id="voll">Vollbild 16:9</button><button class="b" id="raffer">Zeitraffer starten</button></div>
+<div id="top"><div id="clock"><span id="now"></span><small id="mode"></small></div><button class="b" id="live" hidden>Zurück zu jetzt</button><footer>Uhrzeiten in Hamburger Zeit. Karte: Natural Earth.<br>Zeitzonen: © OpenStreetMap-Mitwirkende (ODbL).</footer></div>
 <div id="strip" tabindex="0" role="slider" aria-label="Zeitleiste, mit Pfeiltasten verschieben" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="past"></div><div id="rail"></div><div id="needle"></div></div>
-<footer>Uhrzeiten in Hamburger Zeit. Karte: Natural Earth. Zeitzonen: © OpenStreetMap-Mitwirkende (ODbL).</footer>
 </section>
+<canvas id="show"></canvas>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
 <script src="data/laender.js"></script><script src="data/zeitzonen.js"></script><script src="data/staedte.js"></script>
 <script>
 {
-const $=i=>document.getElementById(i), H=36e5, HHTZ='Europe/Berlin', HH=[10,53.55];
+const $=i=>document.getElementById(i), H=36e5, HHTZ='Europe/Berlin';
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const FARBEN=['#ff7461','#ffb03b','#ffe066','#62d58c','#45bdec','#b793f5','#ff95c5'];
 // Abstand zu UTC in Minuten am 1. Januar: [Name in der Zeitleiste, Länge, Breite]
@@ -110,6 +119,7 @@ const rest=ms=>{const[d,h,m,s]=teile(ms);return(d?d+(d==1?' Tag ':' Tage '):'')+
 const jahrVon=t=>{const y=new Date(t).getUTCFullYear();return t>Date.UTC(y,0,2,12)?y+1:y};
 let Y=0, zoff=[], stufen=[];
 const ny=min=>Date.UTC(Y,0,1)-min*6e4;
+const frisch=t=>stufen.filter(o=>t>=ny(o)&&t<ny(o)+H); // Zeitzonen in der ersten Stunde des neuen Jahres
 
 /* ---- Geometrie: Welt = 1000 Einheiten breit, Mercator ---- */
 const R=1000/(2*Math.PI), my=la=>Math.log(Math.tan(Math.PI/4+la*Math.PI/360)), TOP=my(84);
@@ -120,8 +130,8 @@ const lands=topojson.feature(LAENDER,obj).features.map(f=>{const b=geo.bounds(f)
 const grenzen=new Path2D(geo(topojson.mesh(LAENDER,obj,(a,b)=>a!==b))), kuesten=new Path2D(geo(topojson.mesh(LAENDER,obj,(a,b)=>a===b)));
 const zonen=ZONEN.map(([tz,rs])=>{const p=new Path2D();for(const r of rs){for(let i=0;i<r.length;i+=2)p[i?'lineTo':'moveTo'](px(r[i]/10),py(r[i+1]/10));p.closePath()}return{tz,p}});
 const cities=STAEDTE.map(([n,lo,la,pop,z,cc,cap])=>({n,x:px(lo),y:py(la),pop,z,cc,cap}));
-const hhx=px(HH[0]), hhy=py(HH[1]), hhz=cities.find(c=>c.n=='Hamburg').z;
-$('orte').innerHTML=[...new Set(cities.map(c=>c.n))].sort((a,b)=>a.localeCompare(b,'de')).map(n=>`<option value="${n.replace(/"/g,'&quot;')}">`).join('');
+const hamburg=cities.find(c=>c.n=='Hamburg'&&c.cc=='DE'), hhz=hamburg.z;
+let ziel=hamburg; // Stadt, auf der der große Timer steht
 const landName=(()=>{const d=new Intl.DisplayNames('de',{type:'region'});return c=>{try{return d.of(c)}catch{return''}}})();
 
 /* ---- Zeichnen ---- */
@@ -147,19 +157,31 @@ function draw(){
  g.strokeStyle='rgba(11,39,48,.55)';g.lineWidth=.7/k;g.stroke(kuesten);
  g.strokeStyle='#0b2730';g.lineWidth=Math.min(1.8,.75+.12*k/kmin)/k;g.stroke(grenzen);
  // Beschriftung
+ g.setTransform(1,0,0,1,0,0);
+ const ww=1000*k*D,vx=view.x*D; // Ränder neben der Welt: gedimmte Fortsetzung der Karte
+ if(ww<base.width-1){const l=Math.max(0,vx),re=vx+ww,bh=base.height;
+  if(l>0)g.drawImage(base,re-l,0,l,bh,0,0,l,bh);const rb=base.width-re;if(rb>0)g.drawImage(base,vx,0,rb,bh,re,0,rb,bh);
+  g.fillStyle='rgba(6,38,47,.62)';g.fillRect(0,0,l,bh);g.fillRect(re,0,rb,bh)}
  g.setTransform(D,0,0,D,0,0);
  const box=[],free=(x,y,w,h)=>{for(const b of box)if(x<b[0]+b[2]&&x+w>b[0]&&y<b[1]+b[3]&&y+h>b[1])return false;box.push([x,y,w,h]);return true};
- const hx=view.applyX(hhx),hy=view.applyY(hhy),cr=$('card').firstElementChild;box.push([hx-cr.offsetWidth/2-4,hy-cr.offsetHeight-24,cr.offsetWidth+8,cr.offsetHeight+30]);
+ const hx=view.applyX(ziel.x),hy=view.applyY(ziel.y),card=$('card'),cr=card.firstElementChild,cw=cr.offsetWidth,ch=cr.offsetHeight,unten=hy<ch+24,half=cw/2-34;
+ const dx=Math.max(-half,Math.min(half,Math.max(cw/2+8-hx,Math.min(0,W-cw/2-8-hx))));
+ card.classList.toggle('unten',unten);card.style.setProperty('--dx',dx+'px');box.push([hx+dx-cw/2-4,unten?hy-8:hy-ch-24,cw+8,ch+32]);
+ // Hochformat: über und unter der Welt ruhige Fläche
+ const oben=Math.max(0,view.y),un=Math.min(HT,view.y+WH*k);g.fillStyle='#06262f';if(oben>0)g.fillRect(0,0,W,oben);if(un<HT)g.fillRect(0,un,W,HT-un);
  // Mitternachtslinie
  let mx=view.applyX(px((s.lo+360)%360-180));
- g.strokeStyle='#ffe066';g.lineWidth=2;g.setLineDash([7,6]);g.beginPath();g.moveTo(mx,0);g.lineTo(mx,HT);g.stroke();g.setLineDash([]);
+ g.strokeStyle='#ffe066';g.lineWidth=2;g.setLineDash([7,6]);g.beginPath();g.moveTo(mx,oben);g.lineTo(mx,un);g.stroke();g.setLineDash([]);
  g.font='700 13px Rubik,sans-serif';g.textBaseline='middle';g.textAlign='left';
- const ml='Mitternacht (Sonnenzeit)',mw=g.measureText(ml).width+14,ax=mx+mw>W?mx-mw:mx,ay=HT-(W<=640?98:34);
+ const ml='Mitternacht (Sonnenzeit)',mw=g.measureText(ml).width+14,ax=mx+mw>W?mx-mw:mx,ay=un-34;
  if(mx>0&&mx<W){g.fillStyle='#ffe066';g.fillRect(ax,ay,mw,22);g.fillStyle='#0b2730';g.fillText(ml,ax+7,ay+12);box.push([ax,ay,mw,22])}
+ for(const o of frisch(t)){if(!ORTE[o]||zoff[ziel.z]==o)continue;const x=view.applyX(px(ORTE[o][1])),y=view.applyY(py(ORTE[o][2]));if(x<0||y<0||x>W||y>HT)continue;
+  const s=`Prosit Neujahr, ${ORTE[o][0]}!`;g.font='900 15px Rubik,sans-serif';const w=g.measureText(s).width+20,cl=v=>Math.max(6,Math.min(W-w-6,v)),L=[[cl(x-w/2),y-46],[cl(x-w/2),y+18],[cl(x+18),y-14],[cl(x-w-18),y-14]].find(a=>free(a[0],a[1],w,28));if(!L)continue;
+  g.fillStyle='#d11a5b';g.beginPath();g.roundRect(L[0],L[1],w,28,10);g.fill();g.lineWidth=2;g.strokeStyle='#fffdf6';g.stroke();g.fillStyle='#fff';g.fillText(s,L[0]+10,L[1]+15)}
  const z=k/kmin,min=Math.min(45e5,42e5/Math.pow(z,1.7));shown=[];g.lineJoin='round';
  for(const c of cities){if(c.pop<min&&!(c.cap&&z>5))continue;const x=view.applyX(c.x),y=view.applyY(c.y);if(x<-20||y<-20||x>W+20||y>HT+20)continue;
   const big=c.pop>8e6,fs=big?14:13;g.font=`${big?700:500} ${fs}px Rubik,sans-serif`;const w=g.measureText(c.n).width;
-  if(c.n=='Hamburg'&&c.cc=='DE')continue;
+  if(c===ziel)continue;
   if(!free(x-4,y-4,8,8))continue;shown.push({c,x,y});
   const L=[[x+7,y-8],[x-w-7,y-8],[x-w/2,y+6],[x-w/2,y-22]].find(a=>free(a[0]-1,a[1],w+2,16));
   const r=big?4.5:3.2;g.beginPath();g.arc(x,y,r,0,7);g.fillStyle=t>=ny(zoff[c.z])?'#ffe066':'#fff';g.fill();g.lineWidth=1.8;g.strokeStyle='#0b2730';g.stroke();
@@ -171,26 +193,60 @@ function draw(){
 let boom=[],nextBoom=0;
 function funken(ts){
  q.setTransform(D,0,0,D,0,0);q.clearRect(0,0,W,HT);
- const hx=view.applyX(hhx),hy=view.applyY(hhy),pu=calm?.4:(ts/1600)%1;
+ const hx=view.applyX(ziel.x),hy=view.applyY(ziel.y),pu=calm?.4:(ts/1600)%1;
  q.lineWidth=3;q.strokeStyle=`rgba(255,253,246,${1-pu})`;q.beginPath();q.arc(hx,hy,6+22*pu,0,7);q.stroke();
  q.fillStyle='#d11a5b';q.strokeStyle='#fff';q.beginPath();q.arc(hx,hy,6,0,7);q.fill();q.stroke();
  if(sel){const x=view.applyX(sel.x),y=view.applyY(sel.y);q.strokeStyle='#ffe066';q.beginPath();q.arc(x,y,11,0,7);q.stroke()}
  if(calm)return;
- if(ts>nextBoom){const t=T(),c=shown.filter(s=>t>=ny(zoff[s.c.z])),frisch=c.filter(s=>t<ny(zoff[s.c.z])+H),a=frisch.length&&Math.random()<.8?frisch:c;
-  if(t>=ny(zoff[hhz])&&Math.random()<.35)boom.push({x:hhx+(Math.random()-.5)*160/view.k,y:hhy-Math.random()*170/view.k,t:ts,r:60,f:FARBEN[Math.random()*7|0]});
-  if(a.length){const s=a[Math.random()*a.length|0].c;boom.push({x:s.x,y:s.y-14/view.k,t:ts,r:22+Math.random()*26,f:FARBEN[Math.random()*7|0]})}
-  nextBoom=ts+(frisch.length?130:380)}
+ const t=T();
+ for(const o of frisch(t)){if(!ORTE[o])continue;const x=view.applyX(px(ORTE[o][1])),y=view.applyY(py(ORTE[o][2])),e=(ts/1100)%1;q.lineWidth=4;q.strokeStyle=`rgba(255,224,102,${1-e})`;q.beginPath();q.arc(x,y,6+34*e,0,7);q.stroke()}
+ if(ts>nextBoom){const a=shown.filter(s=>t>=ny(zoff[s.c.z])+H);
+  if(a.length){const s=a[Math.random()*a.length|0].c;boom.push({x:s.x,y:s.y-14/view.k,t:ts,r:16+Math.random()*16,f:FARBEN[Math.random()*7|0]})}
+  nextBoom=ts+600}
  boom=boom.filter(b=>ts-b.t<1300);q.lineCap='round';
  for(const b of boom){const e=(ts-b.t)/1300,o=1-(1-e)**3,i=Math.max(0,o-.22),x=view.applyX(b.x),y=view.applyY(b.y)+e*e*16;q.globalAlpha=1-e*e;q.strokeStyle=b.f;q.lineWidth=2.4;q.beginPath();
   for(let n=0;n<14;n++){const a=n*Math.PI/7,c=Math.cos(a)*b.r,s=Math.sin(a)*b.r;q.moveTo(x+c*i,y+s*i);q.lineTo(x+c*o,y+s*o)}q.stroke()}
  q.globalAlpha=1;
 }
+/* ---- Raketen über den ganzen Bildschirm ---- */
+const show=$('show'), w2=show.getContext('2d'), SHOW_HH=60*6e4; // Hamburg-Feuerwerk: 60 Minuten
+let raketen=[],funke=[],lt=0,naechste=0,SW=0,SH=0,leer=true;
+const zuf=(a,b)=>a+Math.random()*(b-a), farbe=()=>FARBEN[Math.random()*7|0];
+const los=(x,y,tx,ty,n)=>raketen.push({x,y,tx,ty,n,cx:(x+tx)/2+zuf(-90,90),cy:Math.min(y,ty)-zuf(20,120),e:0,d:.9+Math.hypot(tx-x,ty-y)/900,f:farbe()});
+const spark=(x,y,vx,vy,l,f)=>{if(funke.length<3600)funke.push({x,y,vx,vy,l,m:l,f})};
+function knall(x,y,n,f){const v=zuf(90,190)*(n>40?1.25:1),g2=Math.random()<.4?farbe():f;for(let i=0;i<n;i++){const a=Math.random()*6.283,s=v*Math.sqrt(zuf(.25,1));spark(x,y,Math.cos(a)*s,Math.sin(a)*s-20,zuf(.8,1.5),i%3?f:g2)}}
+function schau(ts){
+ const dt=Math.min(.05,(ts-lt)/1000);lt=ts;if(calm)return;
+ const t=T(),top=$('map').offsetTop,seit=t-ny(zoff[hhz]),gross=seit>=0&&seit<SHOW_HH;
+ if(ts>naechste){
+  if(gross){for(let i=0;i<4;i++){const h=Math.random()<.3,x=view.applyX(hamburg.x),y=view.applyY(hamburg.y)+top,da=h&&x>0&&x<SW&&y>top&&y<top+HT;los(da?x:zuf(0,SW),da?y:SH+10,zuf(.03,.97)*SW,zuf(.04,.72)*SH,zuf(34,60)|0)}naechste=ts+160}
+  else{const fr=frisch(t),st=[];for(const o of fr)if(ORTE[o])st.push([view.applyX(px(ORTE[o][1])),view.applyY(py(ORTE[o][2]))]);
+   for(const s of shown)if(fr.includes(zoff[s.c.z]))st.push([s.x,s.y]);
+   const a=st.filter(p=>p[0]>0&&p[1]>0&&p[0]<W&&p[1]<HT);
+   if(a.length){const[x,y]=a[Math.random()*a.length|0],w=Math.random()*6.283,d=zuf(.12,.5)*SW;los(x,y+top,Math.max(20,Math.min(SW-20,x+Math.cos(w)*d)),Math.max(20,Math.min(top+HT-20,y+top+Math.sin(w)*d*.6-60)),zuf(20,32)|0)}
+   naechste=ts+330}}
+ if(gross&&Math.random()<.7)spark(zuf(0,SW),-5,zuf(-25,25),zuf(60,150),zuf(2,4),Math.random()<.6?'#ffe066':'#fffdf6');
+ if(!raketen.length&&!funke.length){if(!leer){w2.clearRect(0,0,show.width,show.height);leer=true}return}
+ leer=false;const S=show.width/SW;w2.setTransform(S,0,0,S,0,0);w2.clearRect(0,0,SW,SH);w2.lineCap='round';
+ raketen=raketen.filter(p=>{p.e+=dt/p.d;if(p.e>=1){knall(p.tx,p.ty,p.n,p.f);return false}
+  const e=p.e*(2-p.e),i=1-e,x=i*i*p.x+2*i*e*p.cx+e*e*p.tx,y=i*i*p.y+2*i*e*p.cy+e*e*p.ty,a=Math.atan2(i*(p.cy-p.y)+e*(p.ty-p.cy),i*(p.cx-p.x)+e*(p.tx-p.cx));
+  spark(x-Math.cos(a)*10,y-Math.sin(a)*10,-Math.cos(a)*50+zuf(-22,22),-Math.sin(a)*50+zuf(-22,22),zuf(.25,.6),Math.random()<.5?'#ffe066':'#ffb03b');
+  w2.save();w2.translate(x,y);w2.rotate(a);w2.scale(1.4,1.4);w2.globalAlpha=1;
+  w2.strokeStyle='#8a5a2b';w2.lineWidth=1.5;w2.beginPath();w2.moveTo(-15,3.4);w2.lineTo(2,3.4);w2.stroke();
+  w2.fillStyle='#ffe066';w2.beginPath();w2.moveTo(-7,-2.5);w2.lineTo(-7-zuf(6,12),0);w2.lineTo(-7,2.5);w2.fill();
+  w2.fillStyle=p.f;w2.strokeStyle='#0b2730';w2.lineWidth=1;w2.beginPath();w2.rect(-7,-3.2,12,6.4);w2.fill();w2.stroke();
+  w2.fillStyle='#fffdf6';w2.beginPath();w2.moveTo(5,-4.4);w2.lineTo(12,0);w2.lineTo(5,4.4);w2.closePath();w2.fill();w2.stroke();w2.restore();return true});
+ w2.lineWidth=2.2;
+ funke=funke.filter(p=>{p.l-=dt;if(p.l<=0||p.y>SH+10)return false;p.vy+=95*dt;p.vx*=1-1.1*dt;p.vy*=1-1.1*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;
+  w2.globalAlpha=Math.min(1,1.6*p.l/p.m);w2.strokeStyle=p.f;w2.beginPath();w2.moveTo(p.x,p.y);w2.lineTo(p.x-p.vx*.05,p.y-p.vy*.05);w2.stroke();return true});
+ w2.globalAlpha=1;
+}
 /* ---- Zeitleiste ---- */
-const PX=136, rail=$('rail'), strip=$('strip');
+const PX=150, rail=$('rail'), strip=$('strip');
 let t0=0;
 function neuesJahr(){
  zoff=zonen.map(z=>offs(z.tz,Date.UTC(Y,0,1)));stufen=[...new Set(zoff)].sort((a,b)=>b-a);
- t0=Date.UTC(Y,0,1)-14*H;$('title').textContent=`Silvester ${Y-1}/${String(Y).slice(2)}`;
+ t0=Date.UTC(Y,0,1)-14*H;$('title').textContent=`Der Sontag-Silvester Countdown ${Y-1}/${Y}`;
  let h='';for(let i=-24;i<=44;i++){const t=t0+i*H;h+=`<span style="left:${i*PX}px">${uhr(t,HHTZ)}</span>`}
  h+=stufen.filter(o=>ORTE[o]).map(o=>`<button data-o="${o}" class="${o==60?'hh':''}" style="left:${(ny(o)-t0)/H*PX}px;top:${o%60==0?24:o%30==0?53:82}px">${uhr(ny(o),HHTZ)} ${ORTE[o][0]}</button>`).join('');
  rail.innerHTML=h;
@@ -198,13 +254,13 @@ function neuesJahr(){
 /* ---- Takt ---- */
 let sek='',lastDraw=0;
 function texte(t){
- const hr=ny(zoff[hhz])-t,ja=hr<=0,vor=shift!==0;
- $('card').className=ja?'ja':'';$('cap').textContent=ja?'Hamburg feiert':`Hamburg: noch bis ${Y}`+(vor?' (Vorschau)':'');
+ const hr=ny(zoff[ziel.z])-t,ja=hr<=0,vor=shift!==0;
+ $('card').classList.toggle('ja',ja);$('cap').textContent=ja?`${ziel.n} feiert`:`${ziel.n}: noch bis ${Y}`+(vor?' (Vorschau)':'');
  if(ja)$('digits').textContent=`Frohes neues Jahr ${Y}!`;
  else{const v=teile(hr),n=['Tage','Stunden','Minuten','Sekunden'];$('digits').innerHTML=v.map((x,i)=>i||x?`<span>${i?p2(x):x}<i>${n[i]}</i></span>`:'').join('')}
  const nx=stufen.find(o=>ny(o)>t),da=stufen.filter(o=>ny(o)<=t).length;
  $('next').textContent=nx==null?`Überall auf der Welt ist ${Y}.`:`Als Nächstes: ${ORTE[nx]?.[0]??'weitere Inseln'} in ${rest(ny(nx)-t)}`;
- $('count').textContent=da?`In ${da} von ${stufen.length} Zeitzonen hat ${Y} schon begonnen.`:`Noch ist nirgendwo ${Y}.`;
+ $('count').textContent=da?`${Y} in ${da} von ${stufen.length} Zeitzonen`:`Noch ist nirgendwo ${Y}.`;
  $('now').textContent=fmt(t,HHTZ,{weekday:'short',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit',second:'2-digit'})+' Uhr';
  $('mode').textContent=vor?'Vorschau, nicht die echte Uhrzeit':'Live, Hamburger Zeit';$('live').hidden=!vor;
  for(const b of rail.querySelectorAll('button'))b.classList.toggle('ja',ny(+b.dataset.o)<=t);
@@ -220,23 +276,23 @@ function tick(ts){
  const s=Math.floor(t/1000)+'|'+shift;if(s!==sek){sek=s;texte(t)}
  const nx=strip.clientWidth*.33;rail.style.transform=`translateX(${nx-(t-t0)/H*PX}px)`;$('needle').style.left=nx+'px';
  $('past').style.width=nx+'px';$('past').style.left=Math.min(nx,Math.max(0,nx-(t-t0)/H*PX))+'px';$('past').style.width=Math.max(0,nx-parseFloat($('past').style.left))+'px';
- const da=stufen.filter(o=>ny(o)<=t).length;if(da!==tick.da){tick.da=da;dirty=true}
+ const da=stufen.filter(o=>ny(o)<=t).length+'|'+frisch(t);if(da!==tick.da){tick.da=da;dirty=true}
  if(dirty||Math.abs(t-lastDraw)>2e4){draw();dirty=false;lastDraw=t}
- funken(ts);requestAnimationFrame(tick);
+ funken(ts);schau(ts);requestAnimationFrame(tick);
 }
 /* ---- Bedienung ---- */
-let ort='start'; // Standardansicht, die beim Ändern der Fenstergröße erhalten bleibt
+let ort='welt'; // Standardansicht, die beim Ändern der Fenstergröße erhalten bleibt
 const zoom=d3.zoom().on('zoom',e=>{if(e.sourceEvent)ort='';view=e.transform;dirty=true;$('tip').hidden=true}), S=d3.select(base);
 const ani=()=>S.transition().duration(calm?0:900);
-const start=()=>{const k=kmin*1.001;return d3.zoomIdentity.translate(Math.min(0,Math.max(W-1000*k,W/2-hhx*k)),Math.min(0,Math.max(HT-WH*k,HT*.47-hhy*k))).scale(k)};
 const alles=()=>d3.zoomIdentity.translate((W-1000*kall)/2,(HT-WH*kall)/2).scale(kall);
 const flug=(x,y,z)=>(ort='',ani()).call(zoom.transform,d3.zoomIdentity.translate(W/2-x*kmin*z,HT*.58-y*kmin*z).scale(kmin*z));
 function groesse(){const alt=view.k/kmin,cx=(W/2-view.x)/view.k,cy=(HT/2-view.y)/view.k;W=$('map').clientWidth;HT=$('map').clientHeight;D=Math.min(2,devicePixelRatio||1);for(const c of[base,fx]){c.width=W*D;c.height=HT*D}
+ SW=document.body.clientWidth;SH=document.body.clientHeight;const sd=Math.min(1.5,D);show.width=SW*sd;show.height=SH*sd;leer=false;
  kmin=Math.max(W/1000,HT/WH);kall=Math.min(W/1000,HT/WH);zoom.scaleExtent([kall,kmin*40]).extent([[0,0],[W,HT]]).translateExtent([[0,0],[1000,WH]]);
- S.interrupt();if(ort)S.call(zoom.transform,ort=='welt'?alles():start());else{const k=kmin*alt;S.call(zoom.transform,d3.zoomIdentity.translate(W/2-cx*k,HT/2-cy*k).scale(k))}dirty=true}
+ S.interrupt();if(ort)S.call(zoom.transform,alles());else{const k=kmin*alt;S.call(zoom.transform,d3.zoomIdentity.translate(W/2-cx*k,HT/2-cy*k).scale(k))}dirty=true}
 S.call(zoom).on('dblclick.zoom',null);
 const treffer=e=>{const[x,y]=d3.pointer(e,base);let b=null,m=15;for(const s of shown){const d=Math.hypot(s.x-x,s.y-y);if(d<m){m=d;b=s.c}}
- if(Math.hypot(view.applyX(hhx)-x,view.applyY(hhy)-y)<14)b=cities.find(c=>c.n=='Hamburg');
+ if(Math.hypot(view.applyX(ziel.x)-x,view.applyY(ziel.y)-y)<14)b=ziel;
  if(b)return{n:b.n,sub:[landName(b.cc),`rund ${(b.pop/1e6).toLocaleString('de',{maximumFractionDigits:1})} Mio. im Ballungsraum`].filter(Boolean).join(', '),x:b.x,y:b.y,z:b.z};
  const[u,v]=view.invert([x,y]);g.save();g.setTransform(1,0,0,1,0,0);const l=lands.find(l=>g.isPointInPath(l.p,u,v)),z=zonen.findIndex(z=>g.isPointInPath(z.p,u,v,'evenodd'));g.restore();
  return z<0?null:{n:l?l.n:'Auf dem Meer',sub:'Zeitzone an dieser Stelle: UTC'+(zoff[z]<0?'−':'+')+Math.floor(Math.abs(zoff[z])/60)+(zoff[z]%60?':'+p2(Math.abs(zoff[z])%60):''),x:u,y:v,z}};
@@ -246,12 +302,21 @@ base.addEventListener('pointermove',e=>{if(e.pointerType!='mouse'||e.buttons)ret
 base.addEventListener('pointerleave',()=>$('tip').hidden=true);
 $('zu').onclick=()=>zeig(null);
 $('plus').onclick=()=>(ort='',S).transition().duration(250).call(zoom.scaleBy,1.7);$('minus').onclick=()=>(ort='',S).transition().duration(250).call(zoom.scaleBy,1/1.7);
-$('welt').onclick=()=>{ani().call(zoom.transform,alles());ort='welt'};$('hh').onclick=()=>flug(hhx,hhy,9);
-const stadt=c=>{zeig({n:c.n,sub:`${landName(c.cc)}, rund ${(c.pop/1e6).toLocaleString('de',{maximumFractionDigits:1})} Mio. im Ballungsraum`,x:c.x,y:c.y,z:c.z});flug(c.x,c.y,7)};
-$('suche').addEventListener('input',e=>{const v=e.target.value.trim().toLowerCase(),c=cities.find(c=>c.n.toLowerCase()==v);if(c)stadt(c)});
-$('suche').addEventListener('keydown',e=>{if(e.key!='Enter')return;const v=e.target.value.trim().toLowerCase(),c=v&&cities.find(c=>c.n.toLowerCase().startsWith(v));if(c)stadt(c)});
+$('welt').onclick=()=>{menue(false);ani().call(zoom.transform,alles());ort='welt'};$('nah').onclick=()=>{menue(false);flug(ziel.x,ziel.y,9)};$('hh').onclick=()=>stadt(hamburg);
+const menue=an=>{$('menu').hidden=!an;$('mehr').setAttribute('aria-expanded',an);if(an&&matchMedia('(hover:hover)').matches)$('suche').focus()};
+$('mehr').onclick=()=>menue($('menu').hidden);
+base.addEventListener('pointerdown',()=>menue(false));strip.addEventListener('pointerdown',()=>menue(false));
+const stadt=c=>{ziel=c;$('hh').hidden=c===hamburg;$('suche').value='';suchen();zeig(null);menue(false);$('mehr').focus({preventScroll:true});texte(T());dirty=true};
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+let liste=[];
+function suchen(){const v=norm($('suche').value.trim()),box=$('treffer');box.textContent='';if(!v){liste=[];return}
+ liste=[...cities.filter(c=>norm(c.n).startsWith(v)),...cities.filter(c=>norm(c.n).indexOf(v)>0)].slice(0,5);
+ for(const c of liste){const b=document.createElement('button');b.textContent=c.n+(landName(c.cc)?', '+landName(c.cc):'');b.onclick=()=>stadt(c);box.append(b)}
+ if(!liste.length){const p=document.createElement('p');p.textContent='Keine Stadt gefunden. Gelistet sind Hauptstädte und Städte ab 100.000 Einwohnern.';box.append(p)}}
+$('suche').addEventListener('input',suchen);
+$('suche').addEventListener('keydown',e=>{if(e.key=='Enter'&&liste[0])stadt(liste[0])});
 function raffer(an){speed=an?1500:0;$('raffer').textContent=an?'Anhalten':'Zeitraffer starten'}
-$('raffer').onclick=()=>{if(!speed&&T()>Date.UTC(Y,0,1)+12*H||!speed&&T()<t0-2*H)shift=t0-H/2-Date.now();raffer(!speed)};
+$('raffer').onclick=()=>{if(!speed&&T()>Date.UTC(Y,0,1)+12*H||!speed&&T()<t0-2*H)shift=t0-H/2-Date.now();raffer(!speed);menue(false)};
 $('live').onclick=()=>{raffer(false);shift=0;dirty=true};
 let zieh=null,gezogen=false;
 strip.addEventListener('pointerdown',e=>{zieh={x:e.clientX,s:shift};gezogen=false});
@@ -261,12 +326,12 @@ strip.addEventListener('keydown',e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];
 rail.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||gezogen)return;const o=ORTE[b.dataset.o],x=px(o[1]),y=py(o[2]);zeig({n:o[0],sub:'',x,y,z:zoff.indexOf(+b.dataset.o)});flug(x,y,3.5)});
 /* ---- Vollbild 16:9 ---- */
 const doc=document.documentElement;let ruhe=0;
-const wach=()=>{doc.classList.remove('still');clearTimeout(ruhe);if(doc.classList.contains('voll'))ruhe=setTimeout(()=>{if(document.activeElement!==$('suche'))doc.classList.add('still')},4000)};
+const wach=()=>{doc.classList.remove('still');clearTimeout(ruhe);if(doc.classList.contains('voll'))ruhe=setTimeout(()=>{if($('menu').hidden)doc.classList.add('still')},4000)};
 const vollbild=an=>{doc.classList.toggle('voll',an);wach();dirty=true};
-$('voll').onclick=async()=>{vollbild(true);$('voll').blur();try{await doc.requestFullscreen({navigationUI:'hide'});await screen.orientation?.lock?.('landscape')}catch{}}; // ohne Vollbildrecht bleibt die 16:9-Bühne im Fenster
+$('voll').onclick=async()=>{menue(false);vollbild(true);$('voll').blur();try{await doc.requestFullscreen({navigationUI:'hide'});await screen.orientation?.lock?.('landscape')}catch{}}; // ohne Vollbildrecht bleibt die 16:9-Bühne im Fenster
 $('raus').onclick=()=>{vollbild(false);if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})};
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)vollbild(false)});
-addEventListener('keydown',e=>{wach();if(e.key=='Escape'&&doc.classList.contains('voll'))$('raus').click();if(e.key=='f'&&!e.metaKey&&!e.ctrlKey&&e.target!==$('suche'))$(doc.classList.contains('voll')?'raus':'voll').click()});
+addEventListener('keydown',e=>{wach();if(e.key=='Escape'&&!$('menu').hidden)menue(false);else if(e.key=='Escape'&&doc.classList.contains('voll'))$('raus').click();if(e.key=='f'&&!e.metaKey&&!e.ctrlKey&&e.target!==$('suche'))$(doc.classList.contains('voll')?'raus':'voll').click()});
 for(const n of['pointermove','pointerdown'])addEventListener(n,wach);
 Y=jahrVon(T());neuesJahr();texte(T());
 const ro=new ResizeObserver(groesse);ro.observe($('map'));groesse();
