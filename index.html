@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
-<title>Sontag-Silvester Countdown</title>
+<title>Party-Silvester Countdown</title>
 <meta name="claude:search" content="Interaktive Silvester-Weltkarte mit Live-Countdown. Ein großer Timer steht auf Hamburg und lässt sich per Stadtsuche versetzen, Raketen fliegen dort, wo gerade Mitternacht war. Bunte Länder mit allen Grenzen und den größten Städten zeigen, wo das neue Jahr schon begonnen hat. Fische, Wale, Schiffe und Flugzeuge beleben die Karte. Headline und Animationen lassen sich einstellen. Man kann zoomen, Städte suchen, Orte antippen, einen Vollbildmodus in 16:9 starten und die mitlaufende Zeitleiste ziehen. New Year's Eve countdown world map, time zone map.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;900&display=swap">
@@ -92,7 +92,7 @@ footer{font-size:13px;color:#a9c8cf;text-align:right}
 .voll.still #menu,.voll.still #raus{opacity:0;pointer-events:none}.voll.still *{cursor:none!important}
 @media(max-width:900px),(max-height:500px){.voll #top,.voll #count,.voll #menu{display:none}.voll #bar{padding:0}.voll #strip{height:54px}.voll header{padding:6px 10px;max-width:100%}.voll #raus{right:8px;bottom:62px}}
 </style></head><body>
-<header><h1 id="title">Der Sontag-Silvester Countdown</h1><div id="status"><p id="next">Karte wird geladen …</p><p id="count"></p></div></header>
+<header><h1 id="title">Der Party-Silvester Countdown</h1><div id="status"><p id="next">Karte wird geladen …</p><p id="count"></p></div></header>
 <main id="map">
 <canvas id="base" role="img" aria-label="Weltkarte mit Ländergrenzen, Städten und Zeitzonen"></canvas><canvas id="konf"></canvas><canvas id="leben"></canvas><canvas id="fx"></canvas>
 <div id="card" role="timer"><div><b id="cap">Hamburg</b><div id="digits"></div></div></div>
@@ -473,7 +473,7 @@ function schau(ts){
 /* ---- Zeitleiste ---- */
 const PX=150, rail=$('rail'), strip=$('strip');
 let t0=0;
-const stdTitel=()=>`Der Sontag-Silvester Countdown ${Y-1}/${Y}`, titelSetzen=()=>$('title').textContent=opt.titel||stdTitel();
+const stdTitel=()=>`Der Party-Silvester Countdown ${Y-1}/${Y}`, titelSetzen=()=>$('title').textContent=opt.titel||stdTitel();
 function neuesJahr(){
  zoff=zonen.map(z=>offs(z.tz,Date.UTC(Y,0,1)));stufen=[...new Set(zoff)].sort((a,b)=>b-a);
  t0=Date.UTC(Y,0,1)-14*H;titelSetzen();
