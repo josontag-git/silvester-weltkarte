@@ -3,6 +3,12 @@
 <title>Party-Silvester Countdown</title>
 <meta name="claude:search" content="Interaktive Silvester-Weltkarte mit Live-Countdown. Ein großer Timer steht auf Hamburg und lässt sich per Stadtsuche versetzen, Raketen fliegen dort, wo gerade Mitternacht war. Bunte Länder mit allen Grenzen und den größten Städten zeigen, wo das neue Jahr schon begonnen hat. Fische, Wale, Schiffe und Flugzeuge beleben die Karte. Headline und Animationen lassen sich einstellen. Man kann zoomen, Städte suchen, Orte antippen, einen Vollbildmodus in 16:9 starten und die mitlaufende Zeitleiste ziehen. New Year's Eve countdown world map, time zone map.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-title" content="Silvester">
+<meta name="theme-color" content="#06262f">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;900&display=swap">
 <style>
 :root{color-scheme:dark;--sea:#0c4152;--deep:#06262f;--neu:#d11a5b;--ink:#0b2730;--paper:#fffdf6;--lemon:#ffe066}
@@ -164,7 +170,7 @@ const obj=LAENDER.objects.countries;
 const lands=topojson.feature(LAENDER,obj).features.map(f=>{const b=geo.bounds(f);return{...f.properties,p:new Path2D(geo(f)||''),w:b[1][0]-b[0][0],a:geo.area(f)}});
 const grenzen=new Path2D(geo(topojson.mesh(LAENDER,obj,(a,b)=>a!==b))), kuesten=new Path2D(geo(topojson.mesh(LAENDER,obj,(a,b)=>a===b)));
 const zonen=ZONEN.map(([tz,rs])=>{const p=new Path2D();for(const r of rs){for(let i=0;i<r.length;i+=2)p[i?'lineTo':'moveTo'](px(r[i]/10),py(r[i+1]/10));p.closePath()}return{tz,p}});
-const WUNSCH=[["Bad Salzuflen",8.744,52.087,54000,5,"DE",0],["Zirndorf",10.954,49.443,26000,5,"DE",0],["Rielasingen-Worblingen",8.839,47.731,12000,5,"DE",0]]; // eigene Orte: erscheinen beim Hineinzoomen so früh wie Hauptstädte
+const WUNSCH=[["Bad Salzuflen",8.744,52.087,54000,5,"DE",0],["Zirndorf",10.954,49.443,26000,5,"DE",0],["Rielasingen-Worblingen",8.839,47.731,12000,5,"DE",0],["Aarhus",10.204,56.157,290000,5,"DK",0]]; // eigene Orte: erscheinen beim Hineinzoomen so früh wie Hauptstädte
 const cities=[...STAEDTE,...WUNSCH].map((c,i)=>{const[n,lo,la,pop,z,cc,cap]=c;return{n,x:px(lo),y:py(la),pop,z,cc,cap,extra:i>=STAEDTE.length}});
 const hamburg=cities.find(c=>c.n=='Hamburg'&&c.cc=='DE'), hhz=hamburg.z;
 let ziel=hamburg; // Stadt, auf der der große Timer steht
@@ -539,7 +545,7 @@ $('plus').onclick=()=>(ort='',S).transition().duration(250).call(zoom.scaleBy,1.
 $('welt').onclick=()=>{ani().call(zoom.transform,alles());ort='welt'};$('nah').onclick=()=>{flug(ziel.x,ziel.y,9)};$('hh').onclick=()=>stadt(hamburg);
 const stadt=c=>{ziel=c;urlSetzen(c);$('hh').hidden=c===hamburg;$('suche').value='';suchen();zeig(null);$('suche').blur();if(T()>=ny(zoff[c.z])+H)zeig({n:c.n,sub:landName(c.cc),x:c.x,y:c.y,z:c.z});texte(T());dirty=true};
 /* Stadt in der Adresse: ?stadt=Bad-Salzuflen (Groß/klein, Leerzeichen, Bindestrich und ä/ae sind egal) */
-const formen=s=>[norm(s),norm(s.toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue'))].map(x=>x.replace(/ß/g,'ss').replace(/[\s\-_.'’,/()+]/g,''));
+const formen=s=>[norm(s),norm(s.toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/å/g,'aa'))].map(x=>x.replace(/ß/g,'ss').replace(/[\s\-_.'’,/()+]/g,''));
 function stadtFinden(s){const f=formen(s).filter(Boolean);if(!f.length)return;const L=cities.map(c=>[c,formen(c.n)]);
  return(L.find(([,k])=>k.some(x=>f.includes(x)))||L.find(([,k])=>k.some(x=>f.some(y=>y.length>3&&x.startsWith(y))))||L.find(([,k])=>k.some(x=>x.length>3&&f.some(y=>y.startsWith(x)))))?.[0]}
 const urlStadt=()=>{for(const[k,v]of new URLSearchParams(location.search))if(k.toLowerCase()=='stadt')return v.trim().slice(0,60)};
