@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
 <title>Sontag-Silvester Countdown</title>
-<meta name="claude:search" content="Interaktive Silvester-Weltkarte mit Live-Countdown. Ein großer Timer steht auf Hamburg und lässt sich per Stadtsuche versetzen, Raketen fliegen dort, wo gerade Mitternacht war. Bunte Länder mit allen Grenzen und den größten Städten zeigen, wo das neue Jahr schon begonnen hat. Man kann zoomen, Städte suchen, Orte antippen, einen Vollbildmodus in 16:9 starten und die mitlaufende Zeitleiste ziehen. New Year's Eve countdown world map, time zone map.">
+<meta name="claude:search" content="Interaktive Silvester-Weltkarte mit Live-Countdown. Ein großer Timer steht auf Hamburg und lässt sich per Stadtsuche versetzen, Raketen fliegen dort, wo gerade Mitternacht war. Bunte Länder mit allen Grenzen und den größten Städten zeigen, wo das neue Jahr schon begonnen hat. Im Meer tauchen Wellen, Fische und Wale auf. Man kann zoomen, Städte suchen, Orte antippen, einen Vollbildmodus in 16:9 starten und die mitlaufende Zeitleiste ziehen. New Year's Eve countdown world map, time zone map.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;900&display=swap">
 <style>
@@ -21,17 +21,15 @@ h1{margin:0 auto 0 0;font-size:clamp(21px,2.7vw,36px);line-height:1.08;font-weig
 #status{text-align:right}
 header p{margin:0;font-size:15px}
 #next{font-weight:700}
-#mehr{flex:none;width:48px;height:44px;border-radius:12px;background:var(--paper);color:var(--ink);font-size:26px;font-weight:900;line-height:1}
-#mehr:hover,#menu button:hover,#bar button.b:hover{background:var(--lemon)}
-#menu{position:absolute;right:16px;top:10px;z-index:6;width:min(300px,calc(100% - 32px));max-height:calc(100% - 20px);overflow:auto;padding:14px;border-radius:18px;background:var(--ink);box-shadow:0 14px 40px #000a;display:grid;grid-template-columns:1fr 1fr;gap:8px}
-#menu>*{grid-column:1/-1}
-#menu label{font-size:14px}
+#menu{position:absolute;right:16px;top:14px;z-index:2;width:200px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
 #menu button,#menu input,#bar button.b{min-height:44px;border-radius:12px;background:var(--paper);color:var(--ink);font-weight:700;padding:0 14px}
+#menu button:hover,#bar button.b:hover{background:var(--lemon)}
 #menu input{width:100%;font-weight:500;border:0;font-size:16px}
 #menu input::placeholder{color:#4c6670}
-#menu #plus,#menu #minus{grid-column:auto;font-size:22px}
-#treffer{display:grid;gap:4px}#treffer:empty{display:none}
-#treffer button{text-align:left;font-weight:500;background:#d7eef2}#treffer p{margin:0;font-size:14px}
+#menu #hh,#menu #nah,#menu #welt{width:152px;padding:0 8px}
+#menu #plus,#menu #minus{width:44px;padding:0;font-size:22px}
+#menu input{order:-2}#treffer{order:-1;width:100%;display:grid;gap:4px}#treffer:empty{display:none}
+#treffer button{text-align:left;font-weight:500;background:#d7eef2}#treffer p{margin:0;padding:10px 12px;border-radius:12px;background:var(--ink);font-size:14px}
 #show{position:absolute;inset:0;width:100%;height:100%;z-index:5;pointer-events:none}
 #card{position:absolute;left:0;top:0;width:max-content;will-change:transform}
 #card>div{position:relative;transform:translate(calc(-50% + var(--dx,0px)),calc(-100% - 20px));background:var(--paper);color:var(--ink);border-radius:20px;padding:10px 20px 12px;text-align:center;box-shadow:0 10px 0 -2px #0b273055,0 14px 40px #0008}
@@ -66,7 +64,8 @@ header p{margin:0;font-size:15px}
 #needle::before{content:"";position:absolute;left:-6px;top:0;border:7.5px solid transparent;border-top:10px solid var(--lemon);border-bottom:0}
 footer{font-size:13px;color:#a9c8cf;text-align:right}
 @media(max-width:760px){header{flex-wrap:wrap}h1{flex:1}#status{order:3;width:100%;text-align:left}header p{font-size:14px}
-#card>div{padding:8px 14px 10px}#clock{width:100%}footer{text-align:left}#info{padding:10px 16px 12px}}
+#card>div{padding:8px 14px 10px}#clock{width:100%}footer{text-align:left;width:100%}#bar button.b{padding:0 10px;font-size:15px}
+#menu{top:auto;bottom:10px;left:12px;right:12px;width:auto;justify-content:flex-start;gap:6px}#menu input{order:-1}#treffer{order:-2}#menu #hh,#menu #nah,#menu #welt{width:auto;padding:0 6px;font-size:14px;flex:1 0 auto}#menu #plus,#menu #minus{display:none}#info{bottom:112px}#info{padding:10px 16px 12px}}
 /* Vollbild: Bühne immer im Format 16:9 */
 #raus{position:absolute;right:16px;bottom:16px;min-height:44px;padding:0 14px;border-radius:12px;background:var(--paper);color:var(--ink);font-weight:700;display:none}
 .voll{--u:min(1vw,1.77778vh);background:#000;display:grid;place-items:center}
@@ -75,24 +74,21 @@ footer{font-size:13px;color:#a9c8cf;text-align:right}
 .voll h1{font-size:max(18px,calc(2.8*var(--u)))}.voll header p{font-size:max(13px,calc(1.2*var(--u)))}
 .voll #digits{font-size:calc(6.6*var(--u))}.voll #card.ja #digits{font-size:calc(4.6*var(--u))}
 .voll #card b{font-size:max(13px,calc(1.35*var(--u)))}.voll #digits i{font-size:max(13px,calc(1*var(--u)))}
-.voll #mehr,.voll #raus,.voll #top button{transition:opacity .4s}
-.voll.still #mehr,.voll.still #raus,.voll.still #top button{opacity:0;pointer-events:none}.voll.still *{cursor:none!important}
-@media(max-width:900px),(max-height:500px){.voll #top,.voll #count{display:none}.voll #bar{padding:0}.voll #strip{height:54px}.voll header{flex-wrap:nowrap;padding:4px 10px}.voll #status{order:0;width:auto;text-align:right}.voll #raus{right:8px;bottom:8px}}
+.voll #menu,.voll #raus,.voll #top button{transition:opacity .4s}
+.voll.still #menu,.voll.still #raus,.voll.still #top button{opacity:0;pointer-events:none}.voll.still *{cursor:none!important}
+@media(max-width:900px),(max-height:500px){.voll #top,.voll #count,.voll #menu{display:none}.voll #bar{padding:0}.voll #strip{height:54px}.voll header{flex-wrap:nowrap;padding:4px 10px}.voll #status{order:0;width:auto;text-align:right}.voll #raus{right:8px;bottom:8px}}
 </style></head><body>
-<header><h1 id="title">Der Sontag-Silvester Countdown</h1><div id="status"><p id="next">Karte wird geladen …</p><p id="count"></p></div><button id="mehr" aria-label="Weitere Funktionen" aria-expanded="false" aria-controls="menu">⋯</button></header>
+<header><h1 id="title">Der Sontag-Silvester Countdown</h1><div id="status"><p id="next">Karte wird geladen …</p><p id="count"></p></div></header>
 <main id="map">
 <canvas id="base" role="img" aria-label="Weltkarte mit Ländergrenzen, Städten und Zeitzonen"></canvas><canvas id="fx"></canvas>
 <div id="card" role="timer"><div><b id="cap">Hamburg</b><div id="digits"></div></div></div>
-<div id="menu" hidden>
-<label for="suche">Timer auf eine andere Stadt setzen</label><input id="suche" placeholder="Stadt suchen" autocomplete="off"><div id="treffer"></div>
-<button id="hh" hidden>Timer zurück auf Hamburg</button><button id="nah">Zur Timer-Stadt zoomen</button><button id="welt">Ganze Welt zeigen</button>
-<button id="plus" aria-label="Vergrößern">+</button><button id="minus" aria-label="Verkleinern">−</button>
-<button id="voll">Vollbild 16:9</button><button id="raffer">Zeitraffer starten</button></div>
+<nav id="menu" aria-label="Karte steuern"><div id="treffer"></div><input id="suche" placeholder="Stadt suchen" aria-label="Stadt suchen, um den Timer dorthin zu setzen" autocomplete="off">
+<button id="hh" hidden>Timer auf Hamburg</button><button id="nah">Hinzoomen</button><button id="welt">Ganze Welt</button><button id="plus" aria-label="Vergrößern">+</button><button id="minus" aria-label="Verkleinern">−</button></nav>
 <div id="info" hidden><button id="zu" aria-label="Schließen">×</button><h2 id="iname"></h2><p id="isub"></p><strong id="irest"></strong><p id="ilocal"></p><p id="iwann"></p></div>
 <button id="raus">Vollbild beenden</button><div id="tip" hidden></div>
 </main>
 <section id="bar" aria-label="Zeitleiste">
-<div id="top"><div id="clock"><span id="now"></span><small id="mode"></small></div><button class="b" id="live" hidden>Zurück zu jetzt</button><footer>Uhrzeiten in Hamburger Zeit. Karte: Natural Earth.<br>Zeitzonen: © OpenStreetMap-Mitwirkende (ODbL).</footer></div>
+<div id="top"><div id="clock"><span id="now"></span><small id="mode"></small></div><button class="b" id="live" hidden>Zurück zu jetzt</button><button class="b" id="voll">Vollbild 16:9</button><button class="b" id="raffer">Zeitraffer starten</button><footer>Uhrzeiten in Hamburger Zeit. Karte: Natural Earth.<br>Zeitzonen: © OpenStreetMap-Mitwirkende (ODbL).</footer></div>
 <div id="strip" tabindex="0" role="slider" aria-label="Zeitleiste, mit Pfeiltasten verschieben" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="past"></div><div id="rail"></div><div id="needle"></div></div>
 </section>
 <canvas id="show"></canvas>
@@ -136,6 +132,7 @@ const landName=(()=>{const d=new Intl.DisplayNames('de',{type:'region'});return 
 
 /* ---- Zeichnen ---- */
 const base=$('base'), fx=$('fx'), g=base.getContext('2d'), q=fx.getContext('2d');
+let kasten=[]; // belegte Flächen (Beschriftungen, Timer)
 let W=0,HT=0,D=1,view=d3.zoomIdentity,kmin=1,kall=1,dirty=true,shown=[],sel=null;
 const konfetti=(()=>{const c=document.createElement('canvas');c.width=c.height=44;const x=c.getContext('2d');[['#fff',6,8,.5],['#ffe066',27,5,1.2],['#fff',38,24,2],['#ffe066',15,27,.2],['#fff',28,37,2.6],['#ffe066',5,39,1.7]].forEach(([f,a,b,r])=>{x.save();x.fillStyle=f;x.translate(a,b);x.rotate(r);x.fillRect(-2.5,-1.2,5,2.4);x.restore()});return x.createPattern(c,'repeat')})();
 const sonne=t=>{const d=new Date(t),n=(t-Date.UTC(d.getUTCFullYear(),0,1))/864e5,h=(t%864e5)/H,B=2*Math.PI*(n-81)/364,eq=9.87*Math.sin(2*B)-7.53*Math.cos(B)-1.5*Math.sin(B);
@@ -187,12 +184,47 @@ function draw(){
   const r=big?4.5:3.2;g.beginPath();g.arc(x,y,r,0,7);g.fillStyle=t>=ny(zoff[c.z])?'#ffe066':'#fff';g.fill();g.lineWidth=1.8;g.strokeStyle='#0b2730';g.stroke();
   if(L){g.lineWidth=3.5;g.strokeStyle='rgba(11,39,48,.88)';g.strokeText(c.n,L[0],L[1]+8);g.fillStyle='#fff';g.fillText(c.n,L[0],L[1]+8)}}
  if(z>1.7){g.font='900 14px Rubik,sans-serif';for(const l of lands){if(l.x==null)continue;const x=view.applyX(px(l.x)),y=view.applyY(py(l.y));if(x<0||y<0||x>W||y>HT)continue;const w=g.measureText(l.n).width;if(w>l.w*k*1.05||!free(x-w/2,y-9,w,18))continue;g.lineWidth=3;g.strokeStyle='rgba(255,253,246,.75)';g.strokeText(l.n,x-w/2,y);g.fillStyle='#0b2730';g.fillText(l.n,x-w/2,y)}}
- $('card').style.transform=`translate(${hx}px,${hy}px)`;
+ kasten=box;$('card').style.transform=`translate(${hx}px,${hy}px)`;
 }
+/* ---- Meer: Wellen, Fische, Wale ---- */
+const landmaske=(()=>{const c=document.createElement('canvas');c.width=1000;c.height=Math.ceil(WH);const x=c.getContext('2d',{willReadFrequently:true});for(const l of lands)x.fill(l.p);const d=x.getImageData(0,0,1000,c.height).data;return(a,b)=>a<2||b<2||a>=998||b>=c.height-2||d[((b|0)*1000+(a|0))*4+3]>0})();
+// freie Stelle im Meer suchen: rx/ry = Platzbedarf in Pixeln
+function meer(rx,ry,frei){for(let i=0;i<14;i++){const x=Math.random()*W,y=Math.random()*HT,[u,v]=view.invert([x,y]),a=rx/view.k,b=ry/view.k;
+  if([[0,0],[-1,0],[1,0],[0,-1],[0,1],[-.7,-.7],[.7,-.7],[-.7,.7],[.7,.7]].some(([m,n])=>landmaske(u+m*a,v+n*b)))continue;
+  if(frei&&kasten.some(k=>x+rx>k[0]&&x-rx<k[0]+k[2]&&y+ry>k[1]&&y-ry<k[1]+k[3]))continue;return{x:u,y:v}}}
+let wellen=[],tiere=[],nFisch=1500,nWal=4000;
+function ringe(x,y,e,r){if(e<0||e>1)return;q.globalAlpha=(1-e)*.9;q.strokeStyle='#d7f3f7';q.lineWidth=1.5;q.beginPath();q.ellipse(x,y,r*(.3+e),r*.32*(.3+e),0,0,7);q.stroke();q.globalAlpha=1}
+function fisch(x,y,a,d,s,f){q.save();q.translate(x,y);q.scale(d*s,s);q.rotate(a);q.lineWidth=1;q.strokeStyle='#0b2730';q.fillStyle=f;
+ q.beginPath();q.moveTo(-7,0);q.lineTo(-14,-5);q.lineTo(-12,0);q.lineTo(-14,5);q.closePath();q.fill();q.stroke();
+ q.beginPath();q.moveTo(-2,-4);q.lineTo(-4,-8);q.lineTo(4,-4.5);q.fill();q.stroke();
+ q.beginPath();q.ellipse(0,0,9,5,0,0,7);q.fill();q.stroke();q.fillStyle='rgba(255,253,246,.75)';q.beginPath();q.ellipse(0,2,6,2.2,0,0,7);q.fill();
+ q.fillStyle='#0b2730';q.beginPath();q.arc(5,-1,1.2,0,7);q.fill();q.restore()}
+function wal(x,y,e,d,s,ts){
+ const hoch=e<.14?e/.14:e>.86?(1-e)/.14:1,h=hoch*hoch*(3-2*hoch);q.save();q.translate(x,y+Math.sin(ts/420)*1.2);q.scale(d*s,s);
+ q.save();q.beginPath();q.rect(-70,-80,140,80);q.clip();q.translate(0,(1-h)*36);q.strokeStyle='#0b2730';q.lineWidth=1.4;q.lineJoin='round';
+ q.fillStyle='#6fb2d6';q.beginPath();q.moveTo(-26,6);q.quadraticCurveTo(-46,4,-45,-14);q.quadraticCurveTo(-60,-16,-60,-27);q.quadraticCurveTo(-48,-27,-43,-20);q.quadraticCurveTo(-37,-28,-26,-27);q.quadraticCurveTo(-27,-16,-39,-13);q.quadraticCurveTo(-36,-3,-24,-6);q.closePath();q.fill();q.stroke();
+ q.beginPath();q.moveTo(-32,8);q.bezierCurveTo(-24,-8,-12,-25,9,-25);q.bezierCurveTo(28,-25,36,-12,35,8);q.closePath();q.fill();q.stroke();
+ q.fillStyle='#e6f5f8';q.beginPath();q.moveTo(-10,8);q.quadraticCurveTo(12,-4,35,-5);q.lineTo(35,8);q.closePath();q.fill();
+ q.beginPath();q.moveTo(35,-5);q.quadraticCurveTo(24,-5,16,-2);q.stroke();q.fillStyle='#0b2730';q.beginPath();q.arc(20,-10,1.9,0,7);q.fill();q.restore();
+ if(e>.2&&e<.72){const p=((e-.2)/.52*3)%1,u=Math.sin(p*Math.PI)*22;q.strokeStyle='#e6fbff';q.lineWidth=2.4;q.lineCap='round';q.globalAlpha=.95;q.beginPath();q.moveTo(8,-27);q.lineTo(8,-27-u);
+  for(const m of[-1,1]){q.moveTo(8,-27-u);q.quadraticCurveTo(8+m*9,-35-u,8+m*14,-24-u*.75)}q.stroke();q.globalAlpha=1}
+ q.strokeStyle='#d7f3f7';q.lineWidth=2;q.globalAlpha=h;q.beginPath();for(let i=-44;i<44;i+=11){q.moveTo(i,1);q.quadraticCurveTo(i+5.5,-4,i+11,1)}q.stroke();q.restore()}
+function ozean(ts){
+ const soll=Math.min(110,W*HT/7500|0);
+ if(wellen.length<soll&&Math.random()<.5){const p=meer(9,6);if(p)wellen.push({...p,t:ts,d:2600+Math.random()*2600,s:4+Math.random()*3})}
+ q.strokeStyle='#a9e3ec';q.lineWidth=1.5;q.lineCap='round';
+ wellen=wellen.filter(w=>{const e=(ts-w.t)/w.d,x=view.applyX(w.x)+e*10,y=view.applyY(w.y);if(e>1||x<-20||y<-20||x>W+20||y>HT+20)return false;
+  q.globalAlpha=Math.sin(e*Math.PI)*.6;const s=w.s,h=s*.75*(1+.3*Math.sin(ts/260+w.x));q.beginPath();q.moveTo(x-2*s,y);q.quadraticCurveTo(x-s,y-h,x,y);q.quadraticCurveTo(x+s,y-h,x+2*s,y);q.stroke();return true});q.globalAlpha=1;
+ const gr=W<=760?.8:1.2;
+ if(ts>nFisch){nFisch=ts+1600+Math.random()*2600;const p=meer(34*gr,22*gr,true);if(p){const d=Math.random()<.5?-1:1,f=FARBEN[[0,1,2,6][Math.random()*4|0]],n=1+(Math.random()*3|0);for(let i=0;i<n;i++)tiere.push({...p,fi:1,t:ts+i*210,d,f,dy:i*6-6,s:(.85+Math.random()*.35)*gr,l:1900})}}
+ if(ts>nWal){const p=meer(56*gr,46*gr,true);nWal=ts+(p?7000+Math.random()*7000:900);if(p)tiere.push({...p,t:ts,d:Math.random()<.5?-1:1,s:(.85+Math.random()*.3)*gr,l:7500})}
+ tiere=tiere.filter(a=>{const e=(ts-a.t)/a.l,x=view.applyX(a.x),y=view.applyY(a.y)+(a.dy||0);if(e>1)return false;if(e<0)return true;
+  if(!a.fi){wal(x+(e-.5)*26*a.d,y+14*a.s,e,a.d,a.s,ts);return true}
+  const j=e/.62,x0=x-24*a.d*gr,x1=x+24*a.d*gr;ringe(x0,y,e/.4,15*gr);if(j<1)fisch(x0+(x1-x0)*j,y-4*28*gr*j*(1-j),Math.atan2(-(1-2*j)*112,48),a.d,a.s,a.f);ringe(x1,y,(e-.58)/.42,17*gr);return true})}
 /* ---- Feuerwerk ---- */
 let boom=[],nextBoom=0;
 function funken(ts){
- q.setTransform(D,0,0,D,0,0);q.clearRect(0,0,W,HT);
+ q.setTransform(D,0,0,D,0,0);q.clearRect(0,0,W,HT);if(!calm)ozean(ts);
  const hx=view.applyX(ziel.x),hy=view.applyY(ziel.y),pu=calm?.4:(ts/1600)%1;
  q.lineWidth=3;q.strokeStyle=`rgba(255,253,246,${1-pu})`;q.beginPath();q.arc(hx,hy,6+22*pu,0,7);q.stroke();
  q.fillStyle='#d11a5b';q.strokeStyle='#fff';q.beginPath();q.arc(hx,hy,6,0,7);q.fill();q.stroke();
@@ -284,7 +316,7 @@ function tick(ts){
 let ort='welt'; // Standardansicht, die beim Ändern der Fenstergröße erhalten bleibt
 const zoom=d3.zoom().on('zoom',e=>{if(e.sourceEvent)ort='';view=e.transform;dirty=true;$('tip').hidden=true}), S=d3.select(base);
 const ani=()=>S.transition().duration(calm?0:900);
-const alles=()=>d3.zoomIdentity.translate((W-1000*kall)/2,(HT-WH*kall)/2).scale(kall);
+const alles=()=>d3.zoomIdentity.translate((W-1000*kall)/2,(HT-WH*kall)*(W<=760?.3:.5)).scale(kall);
 const flug=(x,y,z)=>(ort='',ani()).call(zoom.transform,d3.zoomIdentity.translate(W/2-x*kmin*z,HT*.58-y*kmin*z).scale(kmin*z));
 function groesse(){const alt=view.k/kmin,cx=(W/2-view.x)/view.k,cy=(HT/2-view.y)/view.k;W=$('map').clientWidth;HT=$('map').clientHeight;D=Math.min(2,devicePixelRatio||1);for(const c of[base,fx]){c.width=W*D;c.height=HT*D}
  SW=document.body.clientWidth;SH=document.body.clientHeight;const sd=Math.min(1.5,D);show.width=SW*sd;show.height=SH*sd;leer=false;
@@ -302,11 +334,8 @@ base.addEventListener('pointermove',e=>{if(e.pointerType!='mouse'||e.buttons)ret
 base.addEventListener('pointerleave',()=>$('tip').hidden=true);
 $('zu').onclick=()=>zeig(null);
 $('plus').onclick=()=>(ort='',S).transition().duration(250).call(zoom.scaleBy,1.7);$('minus').onclick=()=>(ort='',S).transition().duration(250).call(zoom.scaleBy,1/1.7);
-$('welt').onclick=()=>{menue(false);ani().call(zoom.transform,alles());ort='welt'};$('nah').onclick=()=>{menue(false);flug(ziel.x,ziel.y,9)};$('hh').onclick=()=>stadt(hamburg);
-const menue=an=>{$('menu').hidden=!an;$('mehr').setAttribute('aria-expanded',an);if(an&&matchMedia('(hover:hover)').matches)$('suche').focus()};
-$('mehr').onclick=()=>menue($('menu').hidden);
-base.addEventListener('pointerdown',()=>menue(false));strip.addEventListener('pointerdown',()=>menue(false));
-const stadt=c=>{ziel=c;$('hh').hidden=c===hamburg;$('suche').value='';suchen();zeig(null);menue(false);$('mehr').focus({preventScroll:true});texte(T());dirty=true};
+$('welt').onclick=()=>{ani().call(zoom.transform,alles());ort='welt'};$('nah').onclick=()=>{flug(ziel.x,ziel.y,9)};$('hh').onclick=()=>stadt(hamburg);
+const stadt=c=>{ziel=c;$('hh').hidden=c===hamburg;$('suche').value='';suchen();zeig(null);$('suche').blur();texte(T());dirty=true};
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 let liste=[];
 function suchen(){const v=norm($('suche').value.trim()),box=$('treffer');box.textContent='';if(!v){liste=[];return}
@@ -316,7 +345,7 @@ function suchen(){const v=norm($('suche').value.trim()),box=$('treffer');box.tex
 $('suche').addEventListener('input',suchen);
 $('suche').addEventListener('keydown',e=>{if(e.key=='Enter'&&liste[0])stadt(liste[0])});
 function raffer(an){speed=an?1500:0;$('raffer').textContent=an?'Anhalten':'Zeitraffer starten'}
-$('raffer').onclick=()=>{if(!speed&&T()>Date.UTC(Y,0,1)+12*H||!speed&&T()<t0-2*H)shift=t0-H/2-Date.now();raffer(!speed);menue(false)};
+$('raffer').onclick=()=>{if(!speed&&T()>Date.UTC(Y,0,1)+12*H||!speed&&T()<t0-2*H)shift=t0-H/2-Date.now();raffer(!speed)};
 $('live').onclick=()=>{raffer(false);shift=0;dirty=true};
 let zieh=null,gezogen=false;
 strip.addEventListener('pointerdown',e=>{zieh={x:e.clientX,s:shift};gezogen=false});
@@ -326,12 +355,12 @@ strip.addEventListener('keydown',e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];
 rail.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||gezogen)return;const o=ORTE[b.dataset.o],x=px(o[1]),y=py(o[2]);zeig({n:o[0],sub:'',x,y,z:zoff.indexOf(+b.dataset.o)});flug(x,y,3.5)});
 /* ---- Vollbild 16:9 ---- */
 const doc=document.documentElement;let ruhe=0;
-const wach=()=>{doc.classList.remove('still');clearTimeout(ruhe);if(doc.classList.contains('voll'))ruhe=setTimeout(()=>{if($('menu').hidden)doc.classList.add('still')},4000)};
+const wach=()=>{doc.classList.remove('still');clearTimeout(ruhe);if(doc.classList.contains('voll'))ruhe=setTimeout(()=>{if(document.activeElement!==$('suche'))doc.classList.add('still')},4000)};
 const vollbild=an=>{doc.classList.toggle('voll',an);wach();dirty=true};
-$('voll').onclick=async()=>{menue(false);vollbild(true);$('voll').blur();try{await doc.requestFullscreen({navigationUI:'hide'});await screen.orientation?.lock?.('landscape')}catch{}}; // ohne Vollbildrecht bleibt die 16:9-Bühne im Fenster
+$('voll').onclick=async()=>{vollbild(true);$('voll').blur();try{await doc.requestFullscreen({navigationUI:'hide'});await screen.orientation?.lock?.('landscape')}catch{}}; // ohne Vollbildrecht bleibt die 16:9-Bühne im Fenster
 $('raus').onclick=()=>{vollbild(false);if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})};
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)vollbild(false)});
-addEventListener('keydown',e=>{wach();if(e.key=='Escape'&&!$('menu').hidden)menue(false);else if(e.key=='Escape'&&doc.classList.contains('voll'))$('raus').click();if(e.key=='f'&&!e.metaKey&&!e.ctrlKey&&e.target!==$('suche'))$(doc.classList.contains('voll')?'raus':'voll').click()});
+addEventListener('keydown',e=>{wach();if(e.key=='Escape'&&$('suche').value){$('suche').value='';suchen()}else if(e.key=='Escape'&&doc.classList.contains('voll'))$('raus').click();if(e.key=='f'&&!e.metaKey&&!e.ctrlKey&&e.target!==$('suche'))$(doc.classList.contains('voll')?'raus':'voll').click()});
 for(const n of['pointermove','pointerdown'])addEventListener(n,wach);
 Y=jahrVon(T());neuesJahr();texte(T());
 const ro=new ResizeObserver(groesse);ro.observe($('map'));groesse();
