@@ -164,7 +164,8 @@ const obj=LAENDER.objects.countries;
 const lands=topojson.feature(LAENDER,obj).features.map(f=>{const b=geo.bounds(f);return{...f.properties,p:new Path2D(geo(f)||''),w:b[1][0]-b[0][0],a:geo.area(f)}});
 const grenzen=new Path2D(geo(topojson.mesh(LAENDER,obj,(a,b)=>a!==b))), kuesten=new Path2D(geo(topojson.mesh(LAENDER,obj,(a,b)=>a===b)));
 const zonen=ZONEN.map(([tz,rs])=>{const p=new Path2D();for(const r of rs){for(let i=0;i<r.length;i+=2)p[i?'lineTo':'moveTo'](px(r[i]/10),py(r[i+1]/10));p.closePath()}return{tz,p}});
-const cities=STAEDTE.map(([n,lo,la,pop,z,cc,cap])=>({n,x:px(lo),y:py(la),pop,z,cc,cap}));
+const WUNSCH=[["Bad Salzuflen",8.744,52.087,54000,5,"DE",0]]; // eigene Orte: erscheinen beim Hineinzoomen so früh wie Hauptstädte
+const cities=[...STAEDTE,...WUNSCH].map((c,i)=>{const[n,lo,la,pop,z,cc,cap]=c;return{n,x:px(lo),y:py(la),pop,z,cc,cap,extra:i>=STAEDTE.length}});
 const hamburg=cities.find(c=>c.n=='Hamburg'&&c.cc=='DE'), hhz=hamburg.z;
 let ziel=hamburg; // Stadt, auf der der große Timer steht
 const landName=(()=>{const d=new Intl.DisplayNames('de',{type:'region'});return c=>{try{return d.of(c)}catch{return''}}})();
@@ -234,7 +235,7 @@ function draw(){
   const s=`Prosit Neujahr, ${ORTE[o][0]}!`;g.font='900 15px Rubik,sans-serif';const w=g.measureText(s).width+20,cl=v=>Math.max(6,Math.min(W-w-6,v)),L=[[cl(x-w/2),y-46],[cl(x-w/2),y+18],[cl(x+18),y-14],[cl(x-w-18),y-14]].find(a=>free(a[0],a[1],w,28));if(!L)continue;
   g.fillStyle='#d11a5b';g.beginPath();g.roundRect(L[0],L[1],w,28,10);g.fill();g.lineWidth=2;g.strokeStyle='#fffdf6';g.stroke();g.fillStyle='#fff';g.fillText(s,L[0]+10,L[1]+15)}
  const z=k/kmin,min=Math.min(45e5,42e5/Math.pow(z,1.7));shown=[];g.lineJoin='round';
- for(const c of $('card').hidden?[ziel,...cities]:cities){if(c.pop<min&&c!==ziel&&!(c.cap&&z>5))continue;const x=view.applyX(c.x),y=view.applyY(c.y);if(x<-20||y<-20||x>W+20||y>HT+20)continue;
+ for(const c of $('card').hidden?[ziel,...cities]:cities){if(c.pop<min&&c!==ziel&&!((c.cap||c.extra)&&z>5))continue;const x=view.applyX(c.x),y=view.applyY(c.y);if(x<-20||y<-20||x>W+20||y>HT+20)continue;
   const big=c.pop>8e6,fs=big?14:13;g.font=`${big?700:500} ${fs}px Rubik,sans-serif`;const w=g.measureText(c.n).width;
   if(c===ziel&&!$('card').hidden)continue;
   if(!free(x-4,y-4,8,8))continue;shown.push({c,x,y});
@@ -526,7 +527,7 @@ function groesse(){const alt=view.k/kmin,cx=(W/2-view.x)/view.k,cy=(HT/2-view.y)
 S.call(zoom).on('dblclick.zoom',null);
 const treffer=e=>{const[x,y]=d3.pointer(e,base);let b=null,m=15;for(const s of shown){const d=Math.hypot(s.x-x,s.y-y);if(d<m){m=d;b=s.c}}
  if(Math.hypot(view.applyX(ziel.x)-x,view.applyY(ziel.y)-y)<14)b=ziel;
- if(b)return{n:b.n,sub:[landName(b.cc),`rund ${(b.pop/1e6).toLocaleString('de',{maximumFractionDigits:1})} Mio. im Ballungsraum`].filter(Boolean).join(', '),x:b.x,y:b.y,z:b.z};
+ if(b)return{n:b.n,sub:[landName(b.cc),b.pop<1e6?`rund ${(+b.pop.toPrecision(2)).toLocaleString('de')} Einwohner`:`rund ${(b.pop/1e6).toLocaleString('de',{maximumFractionDigits:1})} Mio. im Ballungsraum`].filter(Boolean).join(', '),x:b.x,y:b.y,z:b.z};
  const[u,v]=view.invert([x,y]);g.save();g.setTransform(1,0,0,1,0,0);const l=lands.find(l=>g.isPointInPath(l.p,u,v)),z=zonen.findIndex(z=>g.isPointInPath(z.p,u,v,'evenodd'));g.restore();
  return z<0?null:{n:l?l.n:'Auf dem Meer',sub:'Zeitzone an dieser Stelle: UTC'+(zoff[z]<0?'−':'+')+Math.floor(Math.abs(zoff[z])/60)+(zoff[z]%60?':'+p2(Math.abs(zoff[z])%60):''),x:u,y:v,z}};
 const zeig=o=>{sel=o;$('info').hidden=!o;if(o){$('iname').textContent=o.n;$('isub').textContent=o.sub;texte(T())}};
@@ -536,7 +537,13 @@ base.addEventListener('pointerleave',()=>$('tip').hidden=true);
 $('zu').onclick=()=>zeig(null);
 $('plus').onclick=()=>(ort='',S).transition().duration(250).call(zoom.scaleBy,1.7);$('minus').onclick=()=>(ort='',S).transition().duration(250).call(zoom.scaleBy,1/1.7);
 $('welt').onclick=()=>{ani().call(zoom.transform,alles());ort='welt'};$('nah').onclick=()=>{flug(ziel.x,ziel.y,9)};$('hh').onclick=()=>stadt(hamburg);
-const stadt=c=>{ziel=c;$('hh').hidden=c===hamburg;$('suche').value='';suchen();zeig(null);$('suche').blur();if(T()>=ny(zoff[c.z])+H)zeig({n:c.n,sub:landName(c.cc),x:c.x,y:c.y,z:c.z});texte(T());dirty=true};
+const stadt=c=>{ziel=c;urlSetzen(c);$('hh').hidden=c===hamburg;$('suche').value='';suchen();zeig(null);$('suche').blur();if(T()>=ny(zoff[c.z])+H)zeig({n:c.n,sub:landName(c.cc),x:c.x,y:c.y,z:c.z});texte(T());dirty=true};
+/* Stadt in der Adresse: ?stadt=Bad-Salzuflen (Groß/klein, Leerzeichen, Bindestrich und ä/ae sind egal) */
+const formen=s=>[norm(s),norm(s.toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue'))].map(x=>x.replace(/ß/g,'ss').replace(/[\s\-_.'’,/()+]/g,''));
+function stadtFinden(s){const f=formen(s).filter(Boolean);if(!f.length)return;const L=cities.map(c=>[c,formen(c.n)]);
+ return(L.find(([,k])=>k.some(x=>f.includes(x)))||L.find(([,k])=>k.some(x=>f.some(y=>y.length>3&&x.startsWith(y))))||L.find(([,k])=>k.some(x=>x.length>3&&f.some(y=>y.startsWith(x)))))?.[0]}
+const urlStadt=()=>{for(const[k,v]of new URLSearchParams(location.search))if(k.toLowerCase()=='stadt')return v.trim().slice(0,60)};
+function urlSetzen(c){try{const p=new URLSearchParams(location.search);for(const k of[...p.keys()])if(k.toLowerCase()=='stadt')p.delete(k);if(c!==hamburg)p.set('stadt',c.n.replace(/\s+/g,'-'));const q=p.toString();history.replaceState(null,'',location.pathname+(q?'?'+q:'')+location.hash)}catch{}}
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 let liste=[];
 function suchen(){const v=norm($('suche').value.trim()),box=$('treffer');box.textContent='';if(!v){liste=[];return}
@@ -577,6 +584,7 @@ document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement
 addEventListener('keydown',e=>{wach();if(e.key=='Escape'&&!$('opt').hidden)einst(false);else if(e.key=='Escape'&&$('suche').value){$('suche').value='';suchen()}else if(e.key=='Escape'&&doc.classList.contains('voll'))$('raus').click();if(e.key=='f'&&!e.metaKey&&!e.ctrlKey&&e.target.tagName!='INPUT')$(doc.classList.contains('voll')?'raus':'voll').click()});
 let maus='';addEventListener('pointermove',e=>{const m=e.screenX+','+e.screenY;if(m!==maus){maus=m;wach()}});addEventListener('pointerdown',wach);
 Y=jahrVon(T());neuesJahr();texte(T());
+{const u=urlStadt();if(u){const c=stadtFinden(u);if(c)stadt(c);else{$('suche').value=u.replace(/[-_]+/g,' ');suchen()}}}
 const ro=new ResizeObserver(groesse);ro.observe($('map'));groesse();
 document.fonts?.ready.then(()=>dirty=true);
 requestAnimationFrame(tick);
