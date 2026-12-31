@@ -164,6 +164,7 @@ let ziel=hamburg; // Stadt, auf der der große Timer steht
 const landName=(()=>{const d=new Intl.DisplayNames('de',{type:'region'});return c=>{try{return d.of(c)}catch{return''}}})();
 
 /* ---- Zeichnen ---- */
+const linie=document.createElement('canvas');
 const base=$('base'), fx=$('fx'), leben=$('leben'), g=base.getContext('2d'), qf=fx.getContext('2d'), ql=leben.getContext('2d');
 let q=qf; // aktuelle Zeichenfläche: Effekte (qf) oder Tiere, Schiffe, Flugzeuge (ql)
 let kasten=[]; // belegte Flächen (Beschriftungen, Timer)
@@ -187,6 +188,14 @@ function draw(){
  g.strokeStyle='rgba(255,255,255,.2)';g.lineWidth=1/k;for(const z of zonen)g.stroke(z.p);
  g.strokeStyle='rgba(11,39,48,.55)';g.lineWidth=.7/k;g.stroke(kuesten);
  g.strokeStyle='#0b2730';g.lineWidth=Math.min(1.8,.75+.12*k/kmin)/k;g.stroke(grenzen);
+ // Echte 0-Uhr-Grenze: Außenrand der Zeitzonen, in denen das neue Jahr gerade (letzte Stunde) begonnen hat
+ const jetzt=frisch(t);
+ if(jetzt.length){if(linie.width!==base.width||linie.height!==base.height){linie.width=base.width;linie.height=base.height}
+  const c=linie.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,linie.width,linie.height);c.save();c.setTransform(D*k,0,0,D*k,D*view.x,D*view.y);
+  c.beginPath();c.rect(0,0,1000,WH);c.clip();c.lineJoin='round';c.strokeStyle='#ffe066';c.lineWidth=6/k;
+  zonen.forEach((z,i)=>{if(jetzt.includes(zoff[i]))c.stroke(z.p)});
+  c.globalCompositeOperation='destination-out';for(const z of neu)c.fill(z.p,'evenodd');c.restore();
+  g.setTransform(1,0,0,1,0,0);g.drawImage(linie,0,0)}
  // Beschriftung
  g.setTransform(1,0,0,1,0,0);
  const ww=1000*k*D,vx=view.x*D; // Ränder neben der Welt: gedimmte Fortsetzung der Karte
@@ -200,12 +209,7 @@ function draw(){
  card.classList.toggle('unten',unten);card.style.setProperty('--dx',dx+'px');if(!card.hidden)box.push([hx+dx-cw/2-4,unten?hy-8:hy-ch-24,cw+8,ch+32]);
  // Hochformat: über und unter der Welt ruhige Fläche
  const oben=Math.max(0,view.y),un=Math.min(HT,view.y+WH*k);g.fillStyle='#06262f';if(oben>0)g.fillRect(0,0,W,oben);if(un<HT)g.fillRect(0,un,W,HT-un);
- // Mitternachtslinie
- let mx=view.applyX(px((s.lo+360)%360-180));
- g.strokeStyle='#ffe066';g.lineWidth=2;g.setLineDash([7,6]);g.beginPath();g.moveTo(mx,oben);g.lineTo(mx,un);g.stroke();g.setLineDash([]);
- g.font='700 13px Rubik,sans-serif';g.textBaseline='middle';g.textAlign='left';
- const ml='Mitternacht (Sonnenzeit)',mw=g.measureText(ml).width+14,ax=mx+mw>W?mx-mw:mx,ay=un-34;
- if(mx>0&&mx<W){g.fillStyle='#ffe066';g.fillRect(ax,ay,mw,22);g.fillStyle='#0b2730';g.fillText(ml,ax+7,ay+12);box.push([ax,ay,mw,22])}
+ g.textBaseline='middle';g.textAlign='left';
  for(const o of frisch(t)){if(!ORTE[o]||zoff[ziel.z]==o)continue;const x=view.applyX(px(ORTE[o][1])),y=view.applyY(py(ORTE[o][2]));if(x<0||y<0||x>W||y>HT)continue;
   const s=`Prosit Neujahr, ${ORTE[o][0]}!`;g.font='900 15px Rubik,sans-serif';const w=g.measureText(s).width+20,cl=v=>Math.max(6,Math.min(W-w-6,v)),L=[[cl(x-w/2),y-46],[cl(x-w/2),y+18],[cl(x+18),y-14],[cl(x-w-18),y-14]].find(a=>free(a[0],a[1],w,28));if(!L)continue;
   g.fillStyle='#d11a5b';g.beginPath();g.roundRect(L[0],L[1],w,28,10);g.fill();g.lineWidth=2;g.strokeStyle='#fffdf6';g.stroke();g.fillStyle='#fff';g.fillText(s,L[0]+10,L[1]+15)}
