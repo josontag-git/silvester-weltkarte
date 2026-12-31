@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<title>Silvester-Weltkarte</title>
+<meta name="claude:search" content="Interaktive Silvester-Weltkarte mit Live-Countdown. Ein großer Timer steht direkt auf Hamburg, bunte Länder mit allen Grenzen und den größten Städten zeigen, wo das neue Jahr schon begonnen hat. Man kann zoomen, Städte suchen, Orte antippen, einen Vollbildmodus in 16:9 starten und die mitlaufende Zeitleiste ziehen. New Year's Eve countdown world map, time zone map.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;900&display=swap">
+<style>
+:root{color-scheme:dark;--sea:#0c4152;--deep:#06262f;--neu:#d11a5b;--ink:#0b2730;--paper:#fffdf6;--lemon:#ffe066}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;display:grid;grid-template-rows:minmax(0,1fr) auto;background:var(--deep);color:var(--paper);font:16px/1.4 Rubik,system-ui,sans-serif;overflow:hidden;font-variant-numeric:tabular-nums}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0}
+:focus-visible{outline:3px solid var(--lemon);outline-offset:2px}
+#map{position:relative;overflow:hidden;background:var(--sea)}
+#map canvas{position:absolute;inset:0;width:100%;height:100%}
+#base{cursor:grab;touch-action:none}#base:active{cursor:grabbing}
+#fx,#card,#tip{pointer-events:none}
+header{position:absolute;left:16px;top:14px;max-width:min(330px,calc(100% - 90px));pointer-events:none;text-shadow:0 1px 8px var(--deep),0 0 2px var(--deep)}
+h1{margin:0 0 4px;font-size:clamp(24px,3vw,36px);line-height:1.05;font-weight:900}
+header p{margin:0;font-size:15px}
+#next{font-weight:700}
+nav{position:absolute;right:16px;top:14px;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+nav button,nav input,#bar button.b{min-height:44px;border-radius:12px;background:var(--paper);color:var(--ink);font-weight:700;padding:0 14px}
+nav input{width:190px;font-weight:500;border:0;font-size:16px}
+nav input::placeholder{color:#4c6670}
+nav button:hover,#bar button.b:hover{background:var(--lemon)}
+#zoom{display:flex;gap:8px}#zoom button{width:44px;padding:0;font-size:22px}
+#card{position:absolute;left:0;top:0;width:max-content;will-change:transform}
+#card>div{transform:translate(-50%,calc(-100% - 20px));background:var(--paper);color:var(--ink);border-radius:20px;padding:10px 20px 12px;text-align:center;box-shadow:0 10px 0 -2px #0b273055,0 14px 40px #0008}
+#card>div::after{content:"";position:absolute;left:50%;bottom:-17px;margin-left:-15px;border:15px solid transparent;border-bottom:0;border-top:18px solid var(--paper)}
+#card b{display:block;font-size:17px;font-weight:700}
+#digits{display:flex;justify-content:center;gap:clamp(8px,1.4vw,18px);font-weight:900;font-size:clamp(40px,6.4vw,84px);line-height:1}
+#digits span{display:block}
+#digits i{display:block;font:500 13px/1.3 Rubik,sans-serif;margin-top:2px}
+#card.ja>div{background:var(--neu);color:#fff}#card.ja>div::after{border-top-color:var(--neu)}
+#card.ja #digits{font-size:clamp(22px,4.4vw,58px)}
+#tip{position:absolute;left:0;top:0;background:var(--ink);padding:5px 10px;border-radius:9px;font-size:14px;white-space:nowrap}
+#info{position:absolute;left:16px;bottom:16px;width:min(300px,calc(100% - 32px));background:var(--paper);color:var(--ink);border-radius:18px;padding:14px 18px 16px;box-shadow:0 14px 40px #0008}
+#info h2{margin:0 40px 0 0;font-size:21px;line-height:1.15}
+#info p{margin:2px 0 0;font-size:15px}
+#info strong{display:block;font-size:34px;font-weight:900;line-height:1.2;color:var(--neu)}
+#info button{position:absolute;right:4px;top:4px;width:44px;height:44px;background:none;font-size:24px}
+[hidden]{display:none!important}
+#bar{background:var(--deep);padding:10px 0 8px}
+#top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:0 16px 8px}
+#clock{font-weight:700;margin-right:auto}
+#clock small{display:block;font-weight:400;font-size:14px}
+#bar button.b{min-height:44px}
+#live{background:var(--neu)!important;color:#fff!important}
+#strip{position:relative;height:112px;overflow:hidden;background:#0a3340;cursor:ew-resize;touch-action:none;user-select:none;-webkit-user-select:none}
+#past{position:absolute;inset:0 auto 0 0;background:#d11a5b59}
+#rail{position:absolute;inset:0;will-change:transform}
+#rail>span{position:absolute;top:0;bottom:0;border-left:1px solid #ffffff2e;padding:3px 0 0 6px;font-size:13px;color:#c4dde2;white-space:nowrap}
+#rail button{position:absolute;height:26px;padding:0 9px 0 7px;margin-left:-1px;border-radius:0 13px 13px 0;background:#fffdf6;color:var(--ink);font-size:13px;font-weight:500;white-space:nowrap}
+#rail button.ja{background:var(--neu);color:#fff}
+#rail button.hh{background:var(--lemon);color:var(--ink);font-weight:900}
+#needle{position:absolute;top:0;bottom:0;width:3px;margin-left:-1px;background:var(--lemon);pointer-events:none}
+#needle::before{content:"";position:absolute;left:-6px;top:0;border:7.5px solid transparent;border-top:10px solid var(--lemon);border-bottom:0}
+footer{padding:6px 16px 0;font-size:13px;color:#a9c8cf}
+@media(max-width:640px){header{max-width:calc(100% - 32px)}header p{font-size:14px}
+nav{top:auto;bottom:12px;left:12px;right:12px;flex-direction:row}nav input{flex:1;width:0}nav button{flex:none}#zoom{display:none}
+#info{bottom:68px;padding:10px 16px 12px}#card>div{padding:8px 14px 10px}#raffer,#live{padding:0 10px;font-size:15px}#clock{width:100%}}
+/* Vollbild: Bühne immer im Format 16:9 */
+#raus{position:absolute;right:16px;bottom:16px;min-height:44px;padding:0 14px;border-radius:12px;background:var(--paper);color:var(--ink);font-weight:700;display:none}
+.voll{--u:min(1vw,1.77778vh);background:#000;display:grid;place-items:center}
+.voll body{width:calc(100*var(--u));height:calc(56.25*var(--u));overflow:hidden}
+.voll #raus{display:block}.voll #voll{display:none}
+.voll h1{font-size:max(18px,calc(2.8*var(--u)))}.voll header p{font-size:max(13px,calc(1.15*var(--u)))}
+.voll #digits{font-size:calc(6.6*var(--u))}.voll #card.ja #digits{font-size:calc(4.6*var(--u))}
+.voll #card b{font-size:max(13px,calc(1.35*var(--u)))}.voll #digits i{font-size:max(13px,calc(1*var(--u)))}
+.voll nav,.voll #raus,.voll #top button{transition:opacity .4s}
+.voll.still nav,.voll.still #raus,.voll.still #top button{opacity:0;pointer-events:none}.voll.still *{cursor:none!important}
+@media(max-width:900px),(max-height:500px){.voll nav,.voll #top,.voll footer,.voll #count{display:none}.voll #bar{padding:0}.voll header{max-width:calc(29*var(--u))}.voll #strip{height:54px}.voll #raus{right:8px;bottom:8px}}
+</style></head><body>
+<main id="map">
+<canvas id="base" role="img" aria-label="Weltkarte mit Ländergrenzen, Städten und Zeitzonen"></canvas><canvas id="fx"></canvas>
+<div id="card" role="timer"><div><b id="cap">Hamburg</b><div id="digits"></div></div></div>
+<header><h1 id="title">Silvester weltweit</h1><p id="next">Karte wird geladen …</p><p id="count"></p></header>
+<nav aria-label="Karte steuern"><input id="suche" list="orte" placeholder="Stadt suchen" aria-label="Stadt suchen" autocomplete="off"><datalist id="orte"></datalist>
+<button id="hh">Hamburg</button><button id="welt">Ganze Welt</button><div id="zoom"><button id="plus" aria-label="Vergrößern">+</button><button id="minus" aria-label="Verkleinern">−</button></div></nav>
+<div id="info" hidden><button id="zu" aria-label="Schließen">×</button><h2 id="iname"></h2><p id="isub"></p><strong id="irest"></strong><p id="ilocal"></p><p id="iwann"></p></div>
+<button id="raus">Vollbild beenden</button><div id="tip" hidden></div>
+</main>
+<section id="bar" aria-label="Zeitleiste">
+<div id="top"><div id="clock"><span id="now"></span><small id="mode"></small></div><button class="b" id="live" hidden>Zurück zu jetzt</button><button class="b" id="voll">Vollbild 16:9</button><button class="b" id="raffer">Zeitraffer starten</button></div>
+<div id="strip" tabindex="0" role="slider" aria-label="Zeitleiste, mit Pfeiltasten verschieben" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="past"></div><div id="rail"></div><div id="needle"></div></div>
+<footer>Uhrzeiten in Hamburger Zeit. Karte: Natural Earth. Zeitzonen: © OpenStreetMap-Mitwirkende (ODbL).</footer>
+</section>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+<script src="data/laender.js"></script><script src="data/zeitzonen.js"></script><script src="data/staedte.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i), H=36e5, HHTZ='Europe/Berlin', HH=[10,53.55];
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const FARBEN=['#ff7461','#ffb03b','#ffe066','#62d58c','#45bdec','#b793f5','#ff95c5'];
+// Abstand zu UTC in Minuten am 1. Januar: [Name in der Zeitleiste, Länge, Breite]
+const ORTE={840:['Kiritimati',-157.4,1.9],825:['Chatham-Inseln',-176.5,-44],780:['Neuseeland',174.8,-36.9],720:['Fidschi',178.4,-18.1],660:['Sydney',151.2,-33.9],630:['Adelaide',138.6,-34.9],600:['Brisbane',153,-27.5],570:['Darwin',130.8,-12.5],540:['Tokio',139.75,35.7],525:['Eucla',128.9,-31.7],480:['Peking',116.4,39.9],420:['Bangkok',100.5,13.75],390:['Rangun',96.2,16.8],360:['Dhaka',90.4,23.7],345:['Kathmandu',85.3,27.7],330:['Delhi',77.2,28.7],300:['Karatschi',67,24.9],270:['Kabul',69.2,34.5],240:['Dubai',55.3,25.2],210:['Teheran',51.4,35.7],180:['Istanbul',29,41],120:['Athen',23.7,38],60:['Hamburg',10,53.55],0:['London',-.1,51.5],'-60':['Kap Verde',-23.5,14.9],'-120':['Grönland',-51.7,64.2],'-180':['Rio de Janeiro',-43.2,-22.9],'-210':['Neufundland',-52.7,47.6],'-240':['Santo Domingo',-69.9,18.5],'-300':['New York',-74,40.75],'-360':['Mexiko-Stadt',-99.1,19.4],'-420':['Denver',-105,39.7],'-480':['Los Angeles',-118.2,34],'-540':['Anchorage',-149.9,61.2],'-570':['Marquesas',-139.5,-9.4],'-600':['Honolulu',-157.9,21.3],'-660':['Am.-Samoa',-170.7,-14.3],'-720':['Bakerinsel',-176.5,.2]};
+
+/* ---- Zeit ---- */
+let shift=0, speed=0, last=Date.now();
+const T=()=>Date.now()+shift;
+const offs=(tz,t)=>{const s=new Intl.DateTimeFormat('en-US',{timeZone:tz,timeZoneName:'longOffset'}).formatToParts(t).find(p=>p.type=='timeZoneName').value,m=s.match(/([+-])(\d+):(\d+)/);return m?(m[1]=='-'?-1:1)*(m[2]*60+ +m[3]):0};
+const F={};const fmt=(t,tz,o)=>(F[tz+JSON.stringify(o)]??=new Intl.DateTimeFormat('de-DE',{timeZone:tz,...o})).format(t);
+const uhr=(t,tz)=>fmt(t,tz,{hour:'2-digit',minute:'2-digit'});
+const p2=n=>String(n).padStart(2,'0');
+const teile=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return[Math.floor(s/86400),Math.floor(s/3600)%24,Math.floor(s/60)%60,s%60]};
+const rest=ms=>{const[d,h,m,s]=teile(ms);return(d?d+(d==1?' Tag ':' Tage '):'')+p2(h)+':'+p2(m)+':'+p2(s)};
+const jahrVon=t=>{const y=new Date(t).getUTCFullYear();return t>Date.UTC(y,0,2,12)?y+1:y};
+let Y=0, zoff=[], stufen=[];
+const ny=min=>Date.UTC(Y,0,1)-min*6e4;
+
+/* ---- Geometrie: Welt = 1000 Einheiten breit, Mercator ---- */
+const R=1000/(2*Math.PI), my=la=>Math.log(Math.tan(Math.PI/4+la*Math.PI/360)), TOP=my(84);
+const px=lo=>(lo+180)/360*1000, py=la=>(TOP-my(Math.max(-85,Math.min(85,la))))*R, WH=py(-60);
+const proj=d3.geoMercator().scale(R).translate([500,TOP*R]), geo=d3.geoPath(proj);
+const obj=LAENDER.objects.countries;
+const lands=topojson.feature(LAENDER,obj).features.map(f=>{const b=geo.bounds(f);return{...f.properties,p:new Path2D(geo(f)||''),w:b[1][0]-b[0][0],a:geo.area(f)}});
+const grenzen=new Path2D(geo(topojson.mesh(LAENDER,obj,(a,b)=>a!==b))), kuesten=new Path2D(geo(topojson.mesh(LAENDER,obj,(a,b)=>a===b)));
+const zonen=ZONEN.map(([tz,rs])=>{const p=new Path2D();for(const r of rs){for(let i=0;i<r.length;i+=2)p[i?'lineTo':'moveTo'](px(r[i]/10),py(r[i+1]/10));p.closePath()}return{tz,p}});
+const cities=STAEDTE.map(([n,lo,la,pop,z,cc,cap])=>({n,x:px(lo),y:py(la),pop,z,cc,cap}));
+const hhx=px(HH[0]), hhy=py(HH[1]), hhz=cities.find(c=>c.n=='Hamburg').z;
+$('orte').innerHTML=[...new Set(cities.map(c=>c.n))].sort((a,b)=>a.localeCompare(b,'de')).map(n=>`<option value="${n.replace(/"/g,'&quot;')}">`).join('');
+const landName=(()=>{const d=new Intl.DisplayNames('de',{type:'region'});return c=>{try{return d.of(c)}catch{return''}}})();
+
+/* ---- Zeichnen ---- */
+const base=$('base'), fx=$('fx'), g=base.getContext('2d'), q=fx.getContext('2d');
+let W=0,HT=0,D=1,view=d3.zoomIdentity,kmin=1,kall=1,dirty=true,shown=[],sel=null;
+const konfetti=(()=>{const c=document.createElement('canvas');c.width=c.height=44;const x=c.getContext('2d');[['#fff',6,8,.5],['#ffe066',27,5,1.2],['#fff',38,24,2],['#ffe066',15,27,.2],['#fff',28,37,2.6],['#ffe066',5,39,1.7]].forEach(([f,a,b,r])=>{x.save();x.fillStyle=f;x.translate(a,b);x.rotate(r);x.fillRect(-2.5,-1.2,5,2.4);x.restore()});return x.createPattern(c,'repeat')})();
+const sonne=t=>{const d=new Date(t),n=(t-Date.UTC(d.getUTCFullYear(),0,1))/864e5,h=(t%864e5)/H,B=2*Math.PI*(n-81)/364,eq=9.87*Math.sin(2*B)-7.53*Math.cos(B)-1.5*Math.sin(B);
+ return{lo:((12-h-eq/60)*15+540)%360-180,de:-23.44*Math.cos(2*Math.PI*(n+10)/365.25)*Math.PI/180}};
+function draw(){
+ const t=T(),k=view.k,s=sonne(t);
+ g.setTransform(D,0,0,D,0,0);g.fillStyle='#06262f';g.fillRect(0,0,W,HT);
+ g.setTransform(D*k,0,0,D*k,D*view.x,D*view.y);g.lineJoin='round';
+ g.fillStyle='#0c4152';g.fillRect(0,-200,1000,WH+400);
+ const neu=zonen.filter((z,i)=>t>=ny(zoff[i]));
+ g.fillStyle='#a3164a';for(const z of neu)g.fill(z.p,'evenodd');
+ for(const l of lands){g.fillStyle=FARBEN[(l.c-1)%7];g.fill(l.p)}
+ konfetti.setTransform(new DOMMatrix().scale(1/k));g.fillStyle=konfetti;for(const z of neu)g.fill(z.p,'evenodd');
+ // Nachtseite der Erde
+ const de=Math.abs(s.de)<.005?.005:s.de;g.beginPath();
+ for(let lo=-180;lo<=180;lo+=2){const la=Math.atan(-Math.cos((lo-s.lo)*Math.PI/180)/Math.tan(de))*180/Math.PI;g[lo>-180?'lineTo':'moveTo'](px(lo),py(la))}
+ const pol=de<0?py(85)-50:py(-85)+50;g.lineTo(1000,pol);g.lineTo(0,pol);g.closePath();g.fillStyle='rgba(4,18,48,.27)';g.fill();
+ g.strokeStyle='rgba(255,255,255,.2)';g.lineWidth=1/k;for(const z of zonen)g.stroke(z.p);
+ g.strokeStyle='rgba(11,39,48,.55)';g.lineWidth=.7/k;g.stroke(kuesten);
+ g.strokeStyle='#0b2730';g.lineWidth=Math.min(1.8,.75+.12*k/kmin)/k;g.stroke(grenzen);
+ // Beschriftung
+ g.setTransform(D,0,0,D,0,0);
+ const box=[],free=(x,y,w,h)=>{for(const b of box)if(x<b[0]+b[2]&&x+w>b[0]&&y<b[1]+b[3]&&y+h>b[1])return false;box.push([x,y,w,h]);return true};
+ const hx=view.applyX(hhx),hy=view.applyY(hhy),cr=$('card').firstElementChild;box.push([hx-cr.offsetWidth/2-4,hy-cr.offsetHeight-24,cr.offsetWidth+8,cr.offsetHeight+30]);
+ // Mitternachtslinie
+ let mx=view.applyX(px((s.lo+360)%360-180));
+ g.strokeStyle='#ffe066';g.lineWidth=2;g.setLineDash([7,6]);g.beginPath();g.moveTo(mx,0);g.lineTo(mx,HT);g.stroke();g.setLineDash([]);
+ g.font='700 13px Rubik,sans-serif';g.textBaseline='middle';g.textAlign='left';
+ const ml='Mitternacht (Sonnenzeit)',mw=g.measureText(ml).width+14,ax=mx+mw>W?mx-mw:mx,ay=HT-(W<=640?98:34);
+ if(mx>0&&mx<W){g.fillStyle='#ffe066';g.fillRect(ax,ay,mw,22);g.fillStyle='#0b2730';g.fillText(ml,ax+7,ay+12);box.push([ax,ay,mw,22])}
+ const z=k/kmin,min=Math.min(45e5,42e5/Math.pow(z,1.7));shown=[];g.lineJoin='round';
+ for(const c of cities){if(c.pop<min&&!(c.cap&&z>5))continue;const x=view.applyX(c.x),y=view.applyY(c.y);if(x<-20||y<-20||x>W+20||y>HT+20)continue;
+  const big=c.pop>8e6,fs=big?14:13;g.font=`${big?700:500} ${fs}px Rubik,sans-serif`;const w=g.measureText(c.n).width;
+  if(c.n=='Hamburg'&&c.cc=='DE')continue;
+  if(!free(x-4,y-4,8,8))continue;shown.push({c,x,y});
+  const L=[[x+7,y-8],[x-w-7,y-8],[x-w/2,y+6],[x-w/2,y-22]].find(a=>free(a[0]-1,a[1],w+2,16));
+  const r=big?4.5:3.2;g.beginPath();g.arc(x,y,r,0,7);g.fillStyle=t>=ny(zoff[c.z])?'#ffe066':'#fff';g.fill();g.lineWidth=1.8;g.strokeStyle='#0b2730';g.stroke();
+  if(L){g.lineWidth=3.5;g.strokeStyle='rgba(11,39,48,.88)';g.strokeText(c.n,L[0],L[1]+8);g.fillStyle='#fff';g.fillText(c.n,L[0],L[1]+8)}}
+ if(z>1.7){g.font='900 14px Rubik,sans-serif';for(const l of lands){if(l.x==null)continue;const x=view.applyX(px(l.x)),y=view.applyY(py(l.y));if(x<0||y<0||x>W||y>HT)continue;const w=g.measureText(l.n).width;if(w>l.w*k*1.05||!free(x-w/2,y-9,w,18))continue;g.lineWidth=3;g.strokeStyle='rgba(255,253,246,.75)';g.strokeText(l.n,x-w/2,y);g.fillStyle='#0b2730';g.fillText(l.n,x-w/2,y)}}
+ $('card').style.transform=`translate(${hx}px,${hy}px)`;
+}
+/* ---- Feuerwerk ---- */
+let boom=[],nextBoom=0;
+function funken(ts){
+ q.setTransform(D,0,0,D,0,0);q.clearRect(0,0,W,HT);
+ const hx=view.applyX(hhx),hy=view.applyY(hhy),pu=calm?.4:(ts/1600)%1;
+ q.lineWidth=3;q.strokeStyle=`rgba(255,253,246,${1-pu})`;q.beginPath();q.arc(hx,hy,6+22*pu,0,7);q.stroke();
+ q.fillStyle='#d11a5b';q.strokeStyle='#fff';q.beginPath();q.arc(hx,hy,6,0,7);q.fill();q.stroke();
+ if(sel){const x=view.applyX(sel.x),y=view.applyY(sel.y);q.strokeStyle='#ffe066';q.beginPath();q.arc(x,y,11,0,7);q.stroke()}
+ if(calm)return;
+ if(ts>nextBoom){const t=T(),c=shown.filter(s=>t>=ny(zoff[s.c.z])),frisch=c.filter(s=>t<ny(zoff[s.c.z])+H),a=frisch.length&&Math.random()<.8?frisch:c;
+  if(t>=ny(zoff[hhz])&&Math.random()<.35)boom.push({x:hhx+(Math.random()-.5)*160/view.k,y:hhy-Math.random()*170/view.k,t:ts,r:60,f:FARBEN[Math.random()*7|0]});
+  if(a.length){const s=a[Math.random()*a.length|0].c;boom.push({x:s.x,y:s.y-14/view.k,t:ts,r:22+Math.random()*26,f:FARBEN[Math.random()*7|0]})}
+  nextBoom=ts+(frisch.length?130:380)}
+ boom=boom.filter(b=>ts-b.t<1300);q.lineCap='round';
+ for(const b of boom){const e=(ts-b.t)/1300,o=1-(1-e)**3,i=Math.max(0,o-.22),x=view.applyX(b.x),y=view.applyY(b.y)+e*e*16;q.globalAlpha=1-e*e;q.strokeStyle=b.f;q.lineWidth=2.4;q.beginPath();
+  for(let n=0;n<14;n++){const a=n*Math.PI/7,c=Math.cos(a)*b.r,s=Math.sin(a)*b.r;q.moveTo(x+c*i,y+s*i);q.lineTo(x+c*o,y+s*o)}q.stroke()}
+ q.globalAlpha=1;
+}
+/* ---- Zeitleiste ---- */
+const PX=136, rail=$('rail'), strip=$('strip');
+let t0=0;
+function neuesJahr(){
+ zoff=zonen.map(z=>offs(z.tz,Date.UTC(Y,0,1)));stufen=[...new Set(zoff)].sort((a,b)=>b-a);
+ t0=Date.UTC(Y,0,1)-14*H;$('title').textContent=`Silvester ${Y-1}/${String(Y).slice(2)}`;
+ let h='';for(let i=-24;i<=44;i++){const t=t0+i*H;h+=`<span style="left:${i*PX}px">${uhr(t,HHTZ)}</span>`}
+ h+=stufen.filter(o=>ORTE[o]).map(o=>`<button data-o="${o}" class="${o==60?'hh':''}" style="left:${(ny(o)-t0)/H*PX}px;top:${o%60==0?24:o%30==0?53:82}px">${uhr(ny(o),HHTZ)} ${ORTE[o][0]}</button>`).join('');
+ rail.innerHTML=h;
+}
+/* ---- Takt ---- */
+let sek='',lastDraw=0;
+function texte(t){
+ const hr=ny(zoff[hhz])-t,ja=hr<=0,vor=shift!==0;
+ $('card').className=ja?'ja':'';$('cap').textContent=ja?'Hamburg feiert':`Hamburg: noch bis ${Y}`+(vor?' (Vorschau)':'');
+ if(ja)$('digits').textContent=`Frohes neues Jahr ${Y}!`;
+ else{const v=teile(hr),n=['Tage','Stunden','Minuten','Sekunden'];$('digits').innerHTML=v.map((x,i)=>i||x?`<span>${i?p2(x):x}<i>${n[i]}</i></span>`:'').join('')}
+ const nx=stufen.find(o=>ny(o)>t),da=stufen.filter(o=>ny(o)<=t).length;
+ $('next').textContent=nx==null?`Überall auf der Welt ist ${Y}.`:`Als Nächstes: ${ORTE[nx]?.[0]??'weitere Inseln'} in ${rest(ny(nx)-t)}`;
+ $('count').textContent=da?`In ${da} von ${stufen.length} Zeitzonen hat ${Y} schon begonnen.`:`Noch ist nirgendwo ${Y}.`;
+ $('now').textContent=fmt(t,HHTZ,{weekday:'short',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit',second:'2-digit'})+' Uhr';
+ $('mode').textContent=vor?'Vorschau, nicht die echte Uhrzeit':'Live, Hamburger Zeit';$('live').hidden=!vor;
+ for(const b of rail.querySelectorAll('button'))b.classList.toggle('ja',ny(+b.dataset.o)<=t);
+ strip.setAttribute('aria-valuenow',Math.round(Math.max(0,Math.min(100,(t-t0)/(26*H)*100))));strip.setAttribute('aria-valuetext',$('now').textContent);
+ if(sel){const o=zoff[sel.z],r=ny(o)-t;$('irest').textContent=r>0?rest(r):`Frohes neues Jahr!`;
+  $('ilocal').textContent=`Ortszeit: ${fmt(t,zonen[sel.z].tz,{weekday:'short',hour:'2-digit',minute:'2-digit',second:'2-digit'})} Uhr`;
+  $('iwann').textContent=`${r>0?'Mitternacht dort':'Neujahr begann'} um ${uhr(ny(o),HHTZ)} Uhr Hamburger Zeit`}
+}
+function tick(ts){
+ const n=Date.now();if(speed)shift+=(n-last)*speed;last=n;let t=T();
+ if(speed&&t>Date.UTC(Y,0,1)+12.2*H)raffer(false);
+ const y=jahrVon(t);if(y!==Y){Y=y;neuesJahr();dirty=true}
+ const s=Math.floor(t/1000)+'|'+shift;if(s!==sek){sek=s;texte(t)}
+ const nx=strip.clientWidth*.33;rail.style.transform=`translateX(${nx-(t-t0)/H*PX}px)`;$('needle').style.left=nx+'px';
+ $('past').style.width=nx+'px';$('past').style.left=Math.min(nx,Math.max(0,nx-(t-t0)/H*PX))+'px';$('past').style.width=Math.max(0,nx-parseFloat($('past').style.left))+'px';
+ const da=stufen.filter(o=>ny(o)<=t).length;if(da!==tick.da){tick.da=da;dirty=true}
+ if(dirty||Math.abs(t-lastDraw)>2e4){draw();dirty=false;lastDraw=t}
+ funken(ts);requestAnimationFrame(tick);
+}
+/* ---- Bedienung ---- */
+let ort='start'; // Standardansicht, die beim Ändern der Fenstergröße erhalten bleibt
+const zoom=d3.zoom().on('zoom',e=>{if(e.sourceEvent)ort='';view=e.transform;dirty=true;$('tip').hidden=true}), S=d3.select(base);
+const ani=()=>S.transition().duration(calm?0:900);
+const start=()=>{const k=kmin*1.001;return d3.zoomIdentity.translate(Math.min(0,Math.max(W-1000*k,W/2-hhx*k)),Math.min(0,Math.max(HT-WH*k,HT*.47-hhy*k))).scale(k)};
+const alles=()=>d3.zoomIdentity.translate((W-1000*kall)/2,(HT-WH*kall)/2).scale(kall);
+const flug=(x,y,z)=>(ort='',ani()).call(zoom.transform,d3.zoomIdentity.translate(W/2-x*kmin*z,HT*.58-y*kmin*z).scale(kmin*z));
+function groesse(){const alt=view.k/kmin,cx=(W/2-view.x)/view.k,cy=(HT/2-view.y)/view.k;W=$('map').clientWidth;HT=$('map').clientHeight;D=Math.min(2,devicePixelRatio||1);for(const c of[base,fx]){c.width=W*D;c.height=HT*D}
+ kmin=Math.max(W/1000,HT/WH);kall=Math.min(W/1000,HT/WH);zoom.scaleExtent([kall,kmin*40]).extent([[0,0],[W,HT]]).translateExtent([[0,0],[1000,WH]]);
+ S.interrupt();if(ort)S.call(zoom.transform,ort=='welt'?alles():start());else{const k=kmin*alt;S.call(zoom.transform,d3.zoomIdentity.translate(W/2-cx*k,HT/2-cy*k).scale(k))}dirty=true}
+S.call(zoom).on('dblclick.zoom',null);
+const treffer=e=>{const[x,y]=d3.pointer(e,base);let b=null,m=15;for(const s of shown){const d=Math.hypot(s.x-x,s.y-y);if(d<m){m=d;b=s.c}}
+ if(Math.hypot(view.applyX(hhx)-x,view.applyY(hhy)-y)<14)b=cities.find(c=>c.n=='Hamburg');
+ if(b)return{n:b.n,sub:[landName(b.cc),`rund ${(b.pop/1e6).toLocaleString('de',{maximumFractionDigits:1})} Mio. im Ballungsraum`].filter(Boolean).join(', '),x:b.x,y:b.y,z:b.z};
+ const[u,v]=view.invert([x,y]);g.save();g.setTransform(1,0,0,1,0,0);const l=lands.find(l=>g.isPointInPath(l.p,u,v)),z=zonen.findIndex(z=>g.isPointInPath(z.p,u,v,'evenodd'));g.restore();
+ return z<0?null:{n:l?l.n:'Auf dem Meer',sub:'Zeitzone an dieser Stelle: UTC'+(zoff[z]<0?'−':'+')+Math.floor(Math.abs(zoff[z])/60)+(zoff[z]%60?':'+p2(Math.abs(zoff[z])%60):''),x:u,y:v,z}};
+const zeig=o=>{sel=o;$('info').hidden=!o;if(o){$('iname').textContent=o.n;$('isub').textContent=o.sub;texte(T())}};
+S.on('click',e=>{if(!e.defaultPrevented)zeig(treffer(e))});
+base.addEventListener('pointermove',e=>{if(e.pointerType!='mouse'||e.buttons)return;const o=treffer(e),tip=$('tip');tip.hidden=!o;if(!o)return;const r=ny(zoff[o.z])-T();tip.textContent=o.n+(r>0?`: noch ${rest(r)}`:`: schon ${Y}`);const[x,y]=d3.pointer(e,base);tip.style.transform=`translate(${Math.min(x+14,W-tip.offsetWidth-6)}px,${Math.min(y+16,HT-40)}px)`});
+base.addEventListener('pointerleave',()=>$('tip').hidden=true);
+$('zu').onclick=()=>zeig(null);
+$('plus').onclick=()=>(ort='',S).transition().duration(250).call(zoom.scaleBy,1.7);$('minus').onclick=()=>(ort='',S).transition().duration(250).call(zoom.scaleBy,1/1.7);
+$('welt').onclick=()=>{ani().call(zoom.transform,alles());ort='welt'};$('hh').onclick=()=>flug(hhx,hhy,9);
+const stadt=c=>{zeig({n:c.n,sub:`${landName(c.cc)}, rund ${(c.pop/1e6).toLocaleString('de',{maximumFractionDigits:1})} Mio. im Ballungsraum`,x:c.x,y:c.y,z:c.z});flug(c.x,c.y,7)};
+$('suche').addEventListener('input',e=>{const v=e.target.value.trim().toLowerCase(),c=cities.find(c=>c.n.toLowerCase()==v);if(c)stadt(c)});
+$('suche').addEventListener('keydown',e=>{if(e.key!='Enter')return;const v=e.target.value.trim().toLowerCase(),c=v&&cities.find(c=>c.n.toLowerCase().startsWith(v));if(c)stadt(c)});
+function raffer(an){speed=an?1500:0;$('raffer').textContent=an?'Anhalten':'Zeitraffer starten'}
+$('raffer').onclick=()=>{if(!speed&&T()>Date.UTC(Y,0,1)+12*H||!speed&&T()<t0-2*H)shift=t0-H/2-Date.now();raffer(!speed)};
+$('live').onclick=()=>{raffer(false);shift=0;dirty=true};
+let zieh=null,gezogen=false;
+strip.addEventListener('pointerdown',e=>{zieh={x:e.clientX,s:shift};gezogen=false});
+strip.addEventListener('pointermove',e=>{if(!zieh)return;const d=e.clientX-zieh.x;if(!gezogen&&Math.abs(d)>5){gezogen=true;raffer(false);strip.setPointerCapture(e.pointerId)}if(gezogen){shift=zieh.s-d/PX*H;dirty=true}});
+for(const n of['pointerup','pointercancel'])addEventListener(n,()=>zieh=null);
+strip.addEventListener('keydown',e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d){e.preventDefault();shift+=d*H/4;dirty=true}});
+rail.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||gezogen)return;const o=ORTE[b.dataset.o],x=px(o[1]),y=py(o[2]);zeig({n:o[0],sub:'',x,y,z:zoff.indexOf(+b.dataset.o)});flug(x,y,3.5)});
+/* ---- Vollbild 16:9 ---- */
+const doc=document.documentElement;let ruhe=0;
+const wach=()=>{doc.classList.remove('still');clearTimeout(ruhe);if(doc.classList.contains('voll'))ruhe=setTimeout(()=>{if(document.activeElement!==$('suche'))doc.classList.add('still')},4000)};
+const vollbild=an=>{doc.classList.toggle('voll',an);wach();dirty=true};
+$('voll').onclick=async()=>{vollbild(true);$('voll').blur();try{await doc.requestFullscreen({navigationUI:'hide'});await screen.orientation?.lock?.('landscape')}catch{}}; // ohne Vollbildrecht bleibt die 16:9-Bühne im Fenster
+$('raus').onclick=()=>{vollbild(false);if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})};
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)vollbild(false)});
+addEventListener('keydown',e=>{wach();if(e.key=='Escape'&&doc.classList.contains('voll'))$('raus').click();if(e.key=='f'&&!e.metaKey&&!e.ctrlKey&&e.target!==$('suche'))$(doc.classList.contains('voll')?'raus':'voll').click()});
+for(const n of['pointermove','pointerdown'])addEventListener(n,wach);
+Y=jahrVon(T());neuesJahr();texte(T());
+const ro=new ResizeObserver(groesse);ro.observe($('map'));groesse();
+document.fonts?.ready.then(()=>dirty=true);
+requestAnimationFrame(tick);
+}
+</script></body></html>
